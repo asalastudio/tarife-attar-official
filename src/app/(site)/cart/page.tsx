@@ -17,7 +17,7 @@ const INVALID_CHECKOUT_ERROR =
 
 export default function CartPage() {
   const router = useRouter();
-  const { ledger, ready: attributionReady } = useAttribution();
+  const { latest, ready: attributionReady } = useAttribution();
   const { marketingAllowed } = usePrivacy();
   const {
     ready: analyticsReady,
@@ -61,7 +61,7 @@ export default function CartPage() {
     const safeDirectCheckoutUrl = getAttributedCheckoutUrl(
       directCheckoutUrl,
       ALLOWED_CHECKOUT_HOSTS,
-      ledger?.latest ?? null,
+      latest,
       marketingAllowed,
     );
     if (!safeDirectCheckoutUrl) {
@@ -70,7 +70,7 @@ export default function CartPage() {
     }
 
     window.location.replace(safeDirectCheckoutUrl);
-  }, [attributionReady, ledger, marketingAllowed]);
+  }, [attributionReady, latest, marketingAllowed]);
 
   useEffect(() => {
     if (!checkoutUrl) return;

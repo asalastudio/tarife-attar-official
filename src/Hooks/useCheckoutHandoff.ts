@@ -14,7 +14,7 @@ const ALLOWED_CHECKOUT_HOSTS = allowedCheckoutHosts();
  * event to fire when the shopper follows it.
  */
 export function useCheckoutHandoff() {
-  const { ledger } = useAttribution();
+  const { latest } = useAttribution();
   const { marketingAllowed } = usePrivacy();
   const { ready: analyticsReady, trackBeginCheckout } = useAnalytics();
   const { items, checkoutUrl, isReadyForCheckout } = useShopifyCart();
@@ -55,7 +55,7 @@ export function useCheckoutHandoff() {
   const safeCheckoutUrl = getAttributedCheckoutUrl(
     checkoutUrl,
     ALLOWED_CHECKOUT_HOSTS,
-    ledger?.latest ?? null,
+    latest,
     marketingAllowed,
   );
 
