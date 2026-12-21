@@ -6,6 +6,8 @@ import {
   parseStoredLedger,
   resolveAttributionForConsent,
   serializeCartAttributes,
+  freshLatest,
+  ATTRIBUTION_WINDOW_DAYS,
 } from '../../src/lib/attribution/ledger.ts';
 
 const ownHosts = [
@@ -174,4 +176,41 @@ test('a campaign tag still wins over the search engine referrer', () => {
   })?.touch;
   assert.equal(touch?.utm_source, 'instagram');
   assert.equal(touch?.utm_medium, 'social');
+});
+
+// A visit counts for ATTRIBUTION_WINDOW_DAYS (30). Order #6588 on 20 Dec 2026 was credited to an email clicked on 14 Oct.
+const DAY = 86_400_000;
+const windowLedger = {
+  version: 1,
+  first: { utm_source: '(direct)', utm_medium: '(none)', landing_page: 'https://www.tarifeattar.com/', captured_at: '2026-10-08T00:40:21.160Z' },
+  latest: { utm_source: 'shopify_email', utm_medium: 'email', utm_campaign: 'two_bottles', landing_page: 'https://www.tarifeattar.com/product/tobago', captured_at: '2026-10-14T20:15:58.038Z' },
+};
+const latestAt = Date.parse(windowLedger.latest.captured_at);
+
+test('the window is 30 days', () => {
+  assert.equal(ATTRIBUTION_WINDOW_DAYS, 30);
+});
+
+test('a latest visit inside 30 days is still the one checkout carries', () => {
+  assert.equal(freshLatest(windowLedger, latestAt + 29 * DAY), windowLedger.latest);
+  assert.equal(freshLatest(windowLedger, latestAt + 30 * DAY), windowLedger.latest);
+});
+
+test('a latest visit older than 30 days is dropped', () => {
+  assert.equal(freshLatest(windowLedger, latestAt + 30 * DAY + 1), null);
+  // the real case: an email from 14 Oct claimed a 20 Dec order
+  assert.equal(freshLatest(windowLedger, Date.parse('2026-12-21T07:25:43Z')), null);
+});
+
+test('an expired latest visit leaves the cart, the first visit stays', () => {
+  const keys = serializeCartAttributes(windowLedger, Date.parse('2026-12-21T07:25:43Z')).map((a) => a.key);
+  assert.ok(keys.includes('ta_first_utm_source'));
+  assert.ok(!keys.some((k) => k.startsWith('ta_latest_')));
+  const fresh = serializeCartAttributes(windowLedger, latestAt + DAY).map((a) => a.key);
+  assert.ok(fresh.includes('ta_latest_utm_source'));
+});
+
+test('a latest visit with an unreadable date counts as expired', () => {
+  assert.equal(freshLatest({ ...windowLedger, latest: { ...windowLedger.latest, captured_at: 'soon' } }, latestAt), null);
+  assert.equal(freshLatest(null, latestAt), null);
 });

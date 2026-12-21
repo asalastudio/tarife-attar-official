@@ -11,10 +11,12 @@ import {
 import {
   ATTRIBUTION_STORAGE_KEY,
   AttributionLedger,
+  AttributionTouch,
   InboundTouch,
   ShopifyAttributeInput,
   parseInboundTouch,
   parseStoredLedger,
+  freshLatest,
   resolveAttributionForConsent,
   serializeCartAttributes,
 } from '@/lib/attribution/ledger';
@@ -23,6 +25,8 @@ import { usePrivacy } from '@/context/PrivacyContext';
 
 interface AttributionContextValue {
   ledger: AttributionLedger | null;
+  /** The latest visit while it is inside ATTRIBUTION_WINDOW_DAYS: what checkout carries. */
+  latest: AttributionTouch | null;
   cartAttributes: ShopifyAttributeInput[];
   ready: boolean;
 }
@@ -106,7 +110,8 @@ export function AttributionProvider({
   const value = useMemo<AttributionContextValue>(
     () => ({
       ledger,
-      cartAttributes: marketingAllowed ? serializeCartAttributes(ledger) : [],
+      latest: marketingAllowed ? freshLatest(ledger, Date.now()) : null,
+      cartAttributes: marketingAllowed ? serializeCartAttributes(ledger, Date.now()) : [],
       ready: privacyReady && captureReady && resolvedConsent === marketingAllowed,
     }),
     [captureReady, ledger, marketingAllowed, privacyReady, resolvedConsent],

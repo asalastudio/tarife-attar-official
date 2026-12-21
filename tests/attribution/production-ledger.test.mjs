@@ -17,6 +17,8 @@ test('campaign touch reaches deterministic Shopify order attributes', () => {
 
   const attributes = serializeCartAttributes(
     mergeAttribution(null, inbound),
+    // an hour after the visit: inside the 30-day window
+    Date.parse('2026-08-25T13:46:00.000Z'),
   );
 
   assert.equal(

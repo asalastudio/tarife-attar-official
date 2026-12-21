@@ -1,6 +1,14 @@
 export const ATTRIBUTION_STORAGE_KEY = 'ta_attribution_v1';
 export const ATTRIBUTION_VERSION = 1 as const;
 
+/**
+ * How long a visit keeps its claim on an order. After this many days the latest visit
+ * is no longer copied onto the checkout address or the cart, and the order reads as
+ * having no tagged visit. The first visit stays on the cart as a record.
+ */
+export const ATTRIBUTION_WINDOW_DAYS = 30;
+const DAY_MS = 86_400_000;
+
 export const ATTRIBUTION_QUERY_KEYS = [
   'utm_source',
   'utm_medium',
@@ -307,17 +315,31 @@ function attributeKey(
   return `ta_${prefix}_${field}`;
 }
 
+/** The latest visit while it is inside the window, else null. A visit with an unreadable date counts as expired. */
+export function freshLatest(
+  ledger: AttributionLedger | null,
+  now: number,
+): AttributionTouch | null {
+  if (!ledger) return null;
+  const capturedAt = Date.parse(ledger.latest.captured_at);
+  if (Number.isNaN(capturedAt)) return null;
+  return now - capturedAt <= ATTRIBUTION_WINDOW_DAYS * DAY_MS ? ledger.latest : null;
+}
+
 export function serializeCartAttributes(
   ledger: AttributionLedger | null,
+  now: number = Date.now(),
 ): ShopifyAttributeInput[] {
   if (!ledger) return [];
+  const latest = freshLatest(ledger, now);
 
   const attributes: ShopifyAttributeInput[] = [
     { key: 'ta_attribution_version', value: String(ATTRIBUTION_VERSION) },
   ];
 
   for (const prefix of ['first', 'latest'] as const) {
-    const touch = ledger[prefix];
+    const touch = prefix === 'first' ? ledger.first : latest;
+    if (!touch) continue;
     for (const field of TOUCH_FIELDS) {
       const value = touch[field];
       if (!value) continue;
