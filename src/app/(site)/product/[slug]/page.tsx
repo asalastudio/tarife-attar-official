@@ -1,3 +1,4 @@
+import { relicSizes } from "@/lib/shopify/relic-sizes";
 import { cache } from "react";
 import { relicAtmosphere } from "@/lib/relic-atmosphere";
 import { storefront } from "@/lib/storefront-metadata";
@@ -220,7 +221,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProductDetailClient key={slug} product={product as any} placeholderImages={placeholderImages} />
+      <ProductDetailClient
+        key={slug}
+        product={product as any}
+        liveSizes={product.collectionType === 'relic' ? relicSizes(offers?.variants) : undefined}
+        placeholderImages={placeholderImages}
+      />
     </>
   );
 }

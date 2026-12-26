@@ -245,7 +245,7 @@ export async function getFeaturedAvailability(handles: string[]) {
     const product = value as { handle: string; availableForSale: boolean; variants: { nodes: Array<{ availableForSale: boolean; price: { amount: string } }> } } | null;
     if (!product) return [];
     const prices = product.variants.nodes.filter(v => v.availableForSale).map(v => Number(v.price.amount));
-    return [{ handle: product.handle, availableForSale: product.availableForSale, price: Math.min(...prices) }];
+    return [{ handle: product.handle, availableForSale: product.availableForSale, price: Math.min(...prices), priceVaries: new Set(prices).size > 1 }];
   });
 }
 
@@ -254,7 +254,7 @@ export const PRODUCT_OFFERS_QUERY = `
     product(id: $id) {
       featuredImage { url }
       variants(first: 10) {
-        nodes { title sku availableForSale price { amount currencyCode } }
+        nodes { id title sku availableForSale price { amount currencyCode } }
       }
     }
   }
@@ -267,7 +267,7 @@ export const PRODUCT_OFFERS_QUERY = `
  */
 export async function getProductOffers(
   productGid: string,
-): Promise<{ variants: OfferVariant[]; featuredImageUrl: string | null } | null> {
+): Promise<{ variants: (OfferVariant & { id: string })[]; featuredImageUrl: string | null } | null> {
   try {
     const { data, errors } = await shopifyFetch({
       query: PRODUCT_OFFERS_QUERY,

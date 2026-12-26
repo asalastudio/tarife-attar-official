@@ -123,6 +123,7 @@ interface Product {
 }
 
 interface Props {
+  liveSizes?: Partial<Record<VariantSize, string>>;
   product: Product;
   placeholderImages?: PlaceholderImagesQueryResult | null;
 }
@@ -571,7 +572,7 @@ const TrustBadges = ({ collectionType, product }: { collectionType: Product['col
   );
 };
 
-export function ProductDetailClient({ product, placeholderImages }: Props) {
+export function ProductDetailClient({ product, placeholderImages, liveSizes }: Props) {
   const { addItem, isLoading: cartBusy } = useShopifyCart();
   const { ready: analyticsReady, trackViewItem } = useAnalytics();
   const [quantity, setQuantity] = useState(1);
@@ -589,9 +590,10 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
   const [choice, chooseSize] = useState<VariantSize | null>(null);
   const [retry, setRetry] = useState(0);
   const [offers, setOffers] = useState<Record<string, VariantOffer | null>>({});
-  const id3 = isAtlas ? product.shopifyVariant3mlId : undefined;
-  const id6 = isAtlas ? product.shopifyVariant6mlId : product.shopifyVariantId;
-  const id12 = isAtlas ? product.shopifyVariant12mlId : undefined;
+  const hasSizePicker = isAtlas || !!liveSizes;
+  const id3 = isAtlas ? product.shopifyVariant3mlId : liveSizes?.['3ml'];
+  const id6 = isAtlas ? product.shopifyVariant6mlId : liveSizes ? liveSizes['6ml'] : product.shopifyVariantId;
+  const id12 = isAtlas ? product.shopifyVariant12mlId : liveSizes?.['12ml'];
   const ids = { '3ml': id3, '6ml': id6, '12ml': id12 };
   const sizeOptions = ALL_SIZES.filter(size => ids[size]);
 
@@ -615,7 +617,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
     if (!offer) return offer;
     if (product.shopifyProductId &&
         String(product.shopifyProductId).split('/').pop() !== offer.product.id.split('/').pop()) return null;
-    if (isAtlas && offer.title.toLowerCase().replace(/\s/g, '') !== size) return null;
+    if (hasSizePicker && offer.title.toLowerCase().replace(/\s/g, '') !== size) return null;
     return offer;
   }
 
@@ -689,7 +691,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
   const isRelic = product.collectionType === "relic";
   const isGift = product.collectionType === "gift";
-  const selectedVariantLabel = isAtlas
+  const selectedVariantLabel = hasSizePicker
     ? selectedVariant
     : product.volume || undefined;
   // Shown on the phone purchase button: whole dollars stay whole, cents only when needed.
@@ -1040,8 +1042,8 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
               <p className="text-xl">{territoryTagline}</p>
             )}
 
-            {/* Variant Selector (Atlas with territory pricing) */}
-            {isAtlas && sizeOptions.length > 0 ? (
+            {/* Sizes verified against Shopify */}
+            {hasSizePicker && sizeOptions.length > 0 ? (
               <div className="space-y-4">
                 <span className="font-mono text-xs uppercase tracking-widest opacity-60">
                   Choose a size
@@ -1063,8 +1065,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                         <div className="font-mono text-sm uppercase tracking-widest mb-1">
                           {size}
                         </div>
-                        <div className={`text-2xl font-serif tracking-tighter ${selectedVariant === size ? 'text-theme-alabaster' : ''
-                          }`}>
+                        <div className="text-2xl font-serif tracking-tighter">
                           {offerFor(size) ? '$' + Number(offerFor(size)?.price.amount) : '—'}
                           {offerFor(size)?.availableForSale === false && (
                             <span className="block text-xs font-sans tracking-normal">Sold out</span>

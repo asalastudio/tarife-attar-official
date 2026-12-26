@@ -17,6 +17,7 @@ interface RelicProduct {
   title: string;
   slug: { current: string };
   price?: number;
+  priceVaries?: boolean;
   volume?: string;
   productFormat?: string;
   mainImage?: unknown;
@@ -186,7 +187,7 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
                           </p>
                         ) : product.price ? (
                           <p className="text-xs md:text-base tracking-wide opacity-70">
-                            ${product.price}
+                            {product.priceVaries && 'From '}${product.price}
                           </p>
                         ) : <p className="text-sm">Check availability</p>}
                       </div>

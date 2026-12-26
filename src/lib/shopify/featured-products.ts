@@ -7,6 +7,7 @@ export interface FeaturedAvailability {
   handle: string;
   availableForSale: boolean;
   price: number;
+  priceVaries?: boolean;
 }
 
 /** CMS selection is editorial; Shopify decides what can currently be bought. */
@@ -58,6 +59,7 @@ export async function collectionAvailability<T extends FeaturedCandidate>(
     return {
       ...product,
       inStock: offer?.availableForSale,
+      ...(offer?.priceVaries ? { priceVaries: true } : {}),
       price: offer?.availableForSale && Number.isFinite(offer.price) ? offer.price : undefined,
     };
   });
