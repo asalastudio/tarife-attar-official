@@ -5,6 +5,7 @@ import { PageIntro } from "../PageIntro";
 import { motion } from "framer-motion";
 import { GlobalFooter } from "@/components/navigation";
 import Image from "next/image";
+import { relicAtmosphere } from "@/lib/relic-atmosphere";
 import Link from "next/link";
 import { urlForImage } from "@/sanity/lib/image";
 import { getPlaceholderImageUrl } from "@/lib/placeholder-image";
@@ -87,7 +88,9 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
               {/* Product Grid - Clean layout matching Atlas but dark */}
               {category.products.length > 0 ? (
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-                  {category.products.map((product) => (
+                  {category.products.map((product) => {
+                    const atmosphere = relicAtmosphere(product);
+                    return (
                     <Link
                       key={product._id}
                       href={`/product/${product.slug.current}`}
@@ -144,7 +147,15 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
                               />
                             );
                           }
-                        })() : (
+                        })() : atmosphere ? (
+                          <Image
+                            src={atmosphere.src}
+                            alt={atmosphere.alt}
+                            fill
+                            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                            className="object-cover group-hover:scale-[1.02] transition-transform duration-500"
+                          />
+                        ) : (
                           // Use Relic-specific placeholder image for products without images
                           <Image
                             src={getPlaceholderImageUrl('relic', placeholderImages)}
@@ -180,7 +191,8 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
                         ) : <p className="text-sm">Check availability</p>}
                       </div>
                     </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="py-20 text-center bg-[#1a1a1a]">
