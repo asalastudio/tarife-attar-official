@@ -29,13 +29,13 @@
 .copy p,
 .links a {
   font:
-    500 clamp(0.6875rem, 0.78vw, 0.875rem)/1.5 var(--house-ui),
+    500 clamp(0.75rem, 0.78vw, 0.875rem)/1.5 var(--house-ui),
     sans-serif;
-  letter-spacing: 0.13em;
+  letter-spacing: var(--label-spacing);
   text-transform: uppercase;
 }
 .copy p {
-  letter-spacing: 0.28em;
+  letter-spacing: var(--label-spacing);
   margin-left: 0.3em;
 }
 .copy h1 {
@@ -44,11 +44,7 @@
   line-height: 1.02;
   font-weight: 400;
   margin: 0.055em 0 0.23em -0.045em;
-  letter-spacing: -0.042em;
-}
-.copy em {
-  font-weight: 400;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
 }
 .links {
   display: flex;

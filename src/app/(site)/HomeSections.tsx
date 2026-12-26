@@ -73,7 +73,7 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
             {/* Featured Grid Section */}
             <section className="py-14 md:py-24 px-[6.2vw]">
                 <header className="mb-8 md:mb-12 flex flex-col md:flex-row justify-between items-baseline border-b border-theme-charcoal/5 pb-5 md:pb-7 gap-4 md:gap-8">
-                    <h2 className="text-3xl md:text-6xl font-serif italic tracking-tight text-theme-charcoal leading-none">
+                    <h2 className="text-3xl md:text-6xl font-serif tracking-tight text-theme-charcoal leading-none">
                         From the collection
                     </h2>
                     <button
@@ -149,7 +149,7 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                                 <div className="space-y-3">
                                     <div className="flex flex-col gap-1">
                                         <div className="flex justify-between items-baseline">
-                                            <h3 className="text-xl md:text-2xl font-serif italic text-theme-charcoal leading-none group-hover:underline underline-offset-4">
+                                            <h3 className="text-xl md:text-2xl font-serif text-theme-charcoal leading-none group-hover:underline underline-offset-4">
                                                 {product.title}
                                             </h3>
                                             {product.price && (
@@ -184,10 +184,10 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                     <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[#745526] block mb-4">
                         Scent finder
                     </span>
-                    <h2 className="text-3xl md:text-5xl font-serif italic tracking-tight text-theme-charcoal leading-tight mb-4">
+                    <h2 className="text-3xl md:text-5xl font-serif tracking-tight text-theme-charcoal leading-tight mb-4">
                         Which notes do you like?
                     </h2>
-                    <p className="font-serif text-lg md:text-xl text-theme-charcoal/70 mb-8 max-w-xl mx-auto">
+                    <p className="font-sans text-base leading-relaxed text-theme-charcoal/70 mb-8 max-w-xl mx-auto">
                         Answer five questions to find a perfume oil that suits you.
                     </p>
                     <button
@@ -235,10 +235,10 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                                 <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[#745526] block mb-4">
                                     Gift sets
                                 </span>
-                                <h2 className="text-3xl md:text-5xl font-serif italic tracking-tight text-theme-charcoal leading-tight mb-4">
+                                <h2 className="text-3xl md:text-5xl font-serif tracking-tight text-theme-charcoal leading-tight mb-4">
                                     {giftHighlight.title}
                                 </h2>
-                                <p className="font-serif text-lg md:text-xl text-theme-charcoal/70 mb-8 max-w-xl mx-auto md:mx-0">
+                                <p className="font-sans text-base leading-relaxed text-theme-charcoal/70 mb-8 max-w-xl mx-auto md:mx-0">
                                     {giftHighlight.setSize
                                         ? `A set of ${giftHighlight.setSize} scents to try side by side.`
                                         : 'Explore the collection in smaller sizes.'}
@@ -264,10 +264,10 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                             <span className="font-mono text-[10px] md:text-xs uppercase tracking-[0.4em] text-[#c9a96e] block mb-3">
                                 Ports of Call
                             </span>
-                            <h2 className="text-2xl md:text-4xl font-serif italic text-[#f5f0eb] tracking-tight">
+                            <h2 className="text-2xl md:text-4xl font-serif text-[#f5f0eb] tracking-tight">
                                 The Tarife Attar Community
                             </h2>
-                            <p className="font-serif text-base text-[#f5f0eb]/75 mt-3 max-w-lg mx-auto">
+                            <p className="font-sans text-base leading-relaxed text-[#f5f0eb]/75 mt-3 max-w-lg mx-auto">
                                 See where our fragrances have traveled.
                             </p>
                         </div>

@@ -76,7 +76,7 @@ export function HomeClient({ children }: { children?: ReactNode }) {
           <div className={styles.copy}>
             <p>Perfume oils</p>
             <h1 id="atlas-title">
-              The <em>Atlas</em>
+              The Atlas
             </h1>
             <div className={styles.links}>
               <Link href="/atlas">Shop the Atlas</Link>

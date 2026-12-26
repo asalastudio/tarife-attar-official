@@ -268,7 +268,7 @@ export function TerritoryQuizClient() {
                   transition={{ delay: 0.4 }}
                   className="text-4xl md:text-5xl font-serif tracking-tighter leading-tight mb-6"
                 >
-                  Which oils should<br />you <em>try first?</em>
+                  Which oils should<br />you try first?
                 </motion.h1>
 
                 <motion.p

@@ -11,7 +11,7 @@ export default function SiteLayout({
 }>) {
   return (
     <div
-      className="house min-h-screen bg-theme-alabaster text-theme-charcoal antialiased font-serif overflow-x-hidden cursor-none"
+      className="house min-h-screen bg-theme-alabaster text-theme-charcoal antialiased font-sans overflow-x-hidden cursor-none"
     >
       <Providers>
         <ChatLayoutWrapper>

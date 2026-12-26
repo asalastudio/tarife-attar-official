@@ -238,11 +238,11 @@ export function ChatPanel() {
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between p-6 border-b border-theme-charcoal/5 bg-white/40 backdrop-blur-md shrink-0">
         <div>
-          <h2 className="text-2xl font-serif italic tracking-wide text-theme-charcoal flex items-center gap-2">
+          <h2 className="text-2xl font-serif tracking-tight text-theme-charcoal flex items-center gap-2">
             <Sparkle weight="thin" className="w-4 h-4 text-theme-gold" />
             The Guide
           </h2>
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-theme-charcoal/50 mt-1">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-theme-charcoal/75 mt-1">
             Tarife Attar Concierge
           </p>
         </div>
@@ -270,12 +270,12 @@ export function ChatPanel() {
                 <Sparkle weight="thin" className="w-3.5 h-3.5" />
               </div>
             ) : (
-              <div className="w-7 h-7 rounded-full bg-theme-charcoal/10 text-theme-charcoal flex items-center justify-center shrink-0 font-serif text-[10px] mt-1">
+              <div className="w-7 h-7 rounded-full bg-theme-charcoal/10 text-theme-charcoal flex items-center justify-center shrink-0 font-sans text-[10px] mt-1">
                 You
               </div>
             )}
             <div
-              className={`text-base md:text-[13px] font-serif leading-relaxed text-theme-charcoal/90 px-4 py-3 max-w-[85%] ${
+              className={`text-base md:text-sm font-sans leading-relaxed text-theme-charcoal/90 px-4 py-3 max-w-[85%] ${
                 msg.role === "assistant"
                   ? "bg-white border border-theme-charcoal/8 rounded-2xl rounded-tl-sm shadow-sm"
                   : "bg-theme-charcoal/[0.04] border border-theme-charcoal/8 rounded-2xl rounded-tr-sm"
@@ -306,7 +306,7 @@ export function ChatPanel() {
               transition={{ duration: 0.4, delay: 0.5 }}
               className="mt-2 flex flex-col gap-2"
             >
-              <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-theme-charcoal/35 mb-1">
+              <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-theme-charcoal/75 mb-1">
                 Common starting points
               </p>
               {QUICK_CHIPS.map((chip) => {
@@ -319,9 +319,9 @@ export function ChatPanel() {
                     className="group flex items-center gap-3 text-left px-4 py-3 bg-white border border-theme-charcoal/8 rounded-xl hover:border-theme-gold/40 hover:shadow-sm transition-all duration-300 disabled:opacity-50"
                   >
                     <span className="w-6 h-6 rounded-full bg-theme-charcoal/[0.04] flex items-center justify-center shrink-0 group-hover:bg-theme-gold/10 transition-colors">
-                      <Icon weight="thin" className="w-3.5 h-3.5 text-theme-charcoal/50 group-hover:text-theme-gold transition-colors" />
+                      <Icon weight="thin" className="w-3.5 h-3.5 text-theme-charcoal/75 group-hover:text-theme-gold transition-colors" />
                     </span>
-                    <span className="font-serif text-base md:text-[12px] text-theme-charcoal/70 group-hover:text-theme-charcoal transition-colors">
+                    <span className="font-sans text-base md:text-sm text-theme-charcoal/70 group-hover:text-theme-charcoal transition-colors">
                       {chip.label}
                     </span>
                   </button>
@@ -344,7 +344,7 @@ export function ChatPanel() {
               <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
                   <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-theme-gold">Leave a message for the team</p>
-                  <p className="font-serif text-base md:text-[12px] text-theme-charcoal/70 mt-1">A person replies by email, usually within one business day. Your conversation here is attached.</p>
+                  <p className="font-sans text-base md:text-sm text-theme-charcoal/70 mt-1">A person replies by email, usually within one business day. Your conversation here is attached.</p>
                 </div>
                 <button
                   type="button"
@@ -363,7 +363,7 @@ export function ChatPanel() {
                   placeholder="Your name"
                   value={handoff.name}
                   onChange={(e) => setHandoff({ ...handoff, name: e.target.value })}
-                  className="w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-serif text-base md:[@media(pointer:fine)]:text-[13px] placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg"
+                  className="w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-sans text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg"
                 />
                 <input
                   id="handoff-email"
@@ -372,7 +372,7 @@ export function ChatPanel() {
                   placeholder="Email"
                   value={handoff.email}
                   onChange={(e) => setHandoff({ ...handoff, email: e.target.value })}
-                  className="w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-serif text-base md:[@media(pointer:fine)]:text-[13px] placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg"
+                  className="w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-sans text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg"
                 />
                 <input
                   id="handoff-order"
@@ -380,7 +380,7 @@ export function ChatPanel() {
                   placeholder="Order number, if you have one"
                   value={handoff.orderNumber}
                   onChange={(e) => setHandoff({ ...handoff, orderNumber: e.target.value })}
-                  className="col-span-2 w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-serif text-base md:[@media(pointer:fine)]:text-[13px] placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg"
+                  className="col-span-2 w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-sans text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg"
                 />
                 <textarea
                   id="handoff-message"
@@ -388,11 +388,11 @@ export function ChatPanel() {
                   placeholder="What can the team help with?"
                   value={handoff.message}
                   onChange={(e) => setHandoff({ ...handoff, message: e.target.value })}
-                  className="col-span-2 w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-serif text-base md:[@media(pointer:fine)]:text-[13px] placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg resize-none"
+                  className="col-span-2 w-full bg-white border border-theme-charcoal/20 px-3 py-2.5 font-sans text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold rounded-lg resize-none"
                 />
               </div>
               {handoffState === "error" && (
-                <p className="mt-2 font-serif text-[12px] text-red-800/80">
+                <p className="mt-2 font-sans text-[12px] text-red-800/80">
                   Name, email and a message are needed. If it keeps failing, write to support@tarifeattar.com.
                 </p>
               )}
@@ -443,7 +443,7 @@ export function ChatPanel() {
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Ask about scents, orders, or anything..."
-            className="w-full bg-white border border-theme-charcoal/20 px-4 py-3.5 pr-14 font-serif text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold focus:ring-1 focus:ring-theme-gold/30 rounded-full shadow-sm"
+            className="w-full bg-white border border-theme-charcoal/20 px-4 py-3.5 pr-14 font-sans text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold focus:ring-1 focus:ring-theme-gold/30 rounded-full shadow-sm"
             onKeyDown={(e) => {
               if (e.key === "Enter" && message.trim() && !isSending) {
                 e.preventDefault();

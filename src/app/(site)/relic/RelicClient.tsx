@@ -53,7 +53,7 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
         description="Explore attars, essential oils and resins by material."
         link={{ href: "/consult", text: "Ask about a material" }}
       >
-        The <em>Relic</em>
+        The Relic
       </PageIntro>
 
       {totalCount === 0 && <p className="px-4 md:px-24 pb-14">No materials are currently listed.</p>}

@@ -2,22 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { sanityFetch } from '@/sanity/lib/client';
 import { journalEntryBySlugQuery, allJournalEntriesQuery } from '@/sanity/lib/queries';
-import { JournalEntryClient } from './JournalEntryClient';
-
-interface JournalEntry {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  excerpt?: string;
-  content?: unknown[];
-  coverImage?: unknown;
-  author?: string;
-  publishedAt?: string;
-  category?: string;
-  territory?: string;
-  seoDescription?: string;
-  relatedProducts?: unknown[];
-}
+import { JournalEntryClient, type JournalArticleEntry } from './JournalEntryClient';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -25,7 +10,7 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const entry = await sanityFetch<JournalEntry>({
+  const entry = await sanityFetch<JournalArticleEntry>({
     query: journalEntryBySlugQuery,
     params: { slug },
     tags: ['journal'],
@@ -45,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export async function generateStaticParams() {
-  const entries = await sanityFetch<JournalEntry[]>({
+  const entries = await sanityFetch<JournalArticleEntry[]>({
     query: allJournalEntriesQuery,
     tags: ['journal'],
     revalidate: 0,
@@ -58,7 +43,7 @@ export async function generateStaticParams() {
 
 export default async function JournalEntryPage({ params }: PageProps) {
   const { slug } = await params;
-  const entry = await sanityFetch<JournalEntry>({
+  const entry = await sanityFetch<JournalArticleEntry>({
     query: journalEntryBySlugQuery,
     params: { slug },
     tags: ['journal'],

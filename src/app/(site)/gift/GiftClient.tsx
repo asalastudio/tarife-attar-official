@@ -44,7 +44,7 @@ export function GiftClient({ products, placeholderImages }: Props) {
         description="Try a few oils before choosing a full bottle, or share a set with someone else."
         link={{ href: "/quiz", text: "Help me choose" }}
       >
-        Gift <em>sets</em>
+        Gift sets
       </PageIntro>
 
       {/* Products */}

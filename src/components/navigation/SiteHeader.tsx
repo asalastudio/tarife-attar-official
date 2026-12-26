@@ -127,8 +127,6 @@ const MENUS: Record<
     all: { label: "Read the Journal", href: "/journal" },
     links: [
       { label: "Field Notes", href: "/journal?category=field-notes", note: "Dispatches from the road and the studio." },
-      { label: "Behind the Blend", href: "/journal?category=behind-the-blend", note: "How a waypoint is composed, note by note." },
-      { label: "Territory Spotlight", href: "/journal?category=territory-spotlight", note: "One territory, read closely." },
       { label: "Collector Archives", href: "/journal?category=collector-archives", note: "Rare materials and the stories they carry." },
     ],
     feature: {

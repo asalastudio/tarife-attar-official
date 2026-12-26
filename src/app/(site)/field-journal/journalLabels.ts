@@ -20,7 +20,7 @@ export const authors: Record<string, string> = {
     correspondent: 'Field Correspondent',
 };
 
-// Publication dates in Sanity are stored at midnight UTC.
+// Keep the publication day stable across time zones, including midnight UTC entries.
 const publicationDate = new Intl.DateTimeFormat('en-GB', {
     year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
 });

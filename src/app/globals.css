@@ -123,7 +123,7 @@ body {
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   max-height: none !important;
-  font-family: var(--font-editorial), Georgia, serif;
+  font-family: var(--font-utility), Arial, sans-serif;
 }
 
 #shopify-pc__banner .shopify-pc__banner__wrapper {
@@ -145,14 +145,14 @@ body {
 
 #shopify-pc__banner p {
   margin: 0 !important;
-  font-family: var(--font-editorial), Georgia, serif !important;
+  font-family: var(--font-utility), Arial, sans-serif !important;
   font-size: 13px !important;
   line-height: 1.45 !important;
   color: #1a1a1a !important;
 }
 
 #shopify-pc__banner a {
-  color: #c5a66a !important; /* theme.gold */
+  color: #735330 !important;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -168,10 +168,10 @@ body {
 #shopify-pc__banner button {
   margin: 0 !important;
   padding: 7px 16px !important;
-  font-family: var(--font-utility), ui-monospace, monospace !important;
-  font-size: 10px !important;
+  font-family: var(--font-utility), Arial, sans-serif !important;
+  font-size: 12px !important;
   font-weight: 500 !important;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.075em;
   text-transform: uppercase;
   line-height: 1.4 !important;
   border-radius: 0 !important;

@@ -76,9 +76,9 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
   ];
 
   return (
-    <footer className={`w-full ${bgClass} ${textClass} pt-16 md:pt-24 pb-12 px-6 md:px-24 overflow-hidden border-t ${borderClass}`}>
+    <footer className={`w-full ${bgClass} ${textClass} pt-16 md:pt-24 pb-12 px-6 md:px-12 xl:px-24 overflow-hidden border-t ${borderClass}`}>
       <div className="max-w-[1800px] mx-auto">
-        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-12 md:gap-24 items-start">
+        <div className="flex flex-col lg:grid lg:grid-cols-12 gap-12 lg:gap-8 xl:gap-16 2xl:gap-24 items-start">
           
           {/* Brand Identity Section */}
           <div className="lg:col-span-5 space-y-8 md:space-y-10 w-full">
@@ -105,7 +105,7 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="font-serif text-base sm:text-lg md:text-xl opacity-70 leading-relaxed max-w-sm"
+              className="font-sans text-base opacity-70 leading-relaxed max-w-sm"
             >
               Perfume oils, rare attars and gift sets.
             </motion.p>
@@ -162,12 +162,12 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
             <h3 className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.4em] opacity-70">
               Navigation
             </h3>
-            <ul className="space-y-1 md:space-y-2 font-serif text-base sm:text-lg opacity-80">
+            <ul className="space-y-1 md:space-y-2 font-sans text-sm opacity-80">
               {navigationLinks.map((link) => (
                 <li key={link.href}>
                   <Link 
                     href={link.href} 
-                    className={`${hoverClass} hover:tracking-tighter transition-all duration-300 inline-flex items-center min-h-11`}
+                    className={`${hoverClass} hover:underline underline-offset-4 transition-colors duration-300 inline-flex items-center min-h-11`}
                   >
                     {link.label}
                   </Link>
@@ -188,7 +188,7 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
               Letters from Tarifé Attär
             </h3>
             <div className="space-y-6">
-              <p className="font-serif text-base opacity-70">
+              <p className="font-sans text-sm leading-relaxed opacity-70">
                 Occasional emails about new oils and restocks.
               </p>
               
@@ -208,10 +208,10 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Your email address"
                     required
-                    className={`w-full bg-transparent border-b ${isDark ? 'border-white/20 focus:border-white' : 'border-theme-charcoal/20 focus:border-theme-charcoal'} py-4 font-mono text-base md:[@media(pointer:fine)]:text-[11px] uppercase tracking-[0.08em] md:tracking-widest outline-none transition-colors placeholder:opacity-60 placeholder:normal-case placeholder:tracking-normal`}
+                    className={`w-full bg-transparent border-b ${isDark ? 'border-white/20 focus:border-white' : 'border-theme-charcoal/20 focus:border-theme-charcoal'} py-4 font-sans text-base outline-none transition-colors placeholder:opacity-60 placeholder:normal-case placeholder:tracking-normal`}
                   />
                   {subscriptionError && (
-                    <p role="alert" className="font-serif text-sm text-red-400">
+                    <p role="alert" className="font-sans text-sm text-red-400">
                       {subscriptionError}
                     </p>
                   )}
@@ -229,7 +229,7 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`inline-flex items-center gap-3 min-h-11 font-mono text-[10px] uppercase tracking-[0.2em] opacity-80 ${hoverClass} transition-opacity duration-300`}
+                className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 min-h-11 font-mono text-[10px] uppercase tracking-[0.2em] opacity-80 ${hoverClass} transition-opacity duration-300`}
               >
                 <InstagramLogo weight="light" className="w-5 h-5" aria-hidden="true" />
                 <span>

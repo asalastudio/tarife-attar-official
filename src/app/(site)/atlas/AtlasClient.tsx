@@ -78,7 +78,7 @@ export function AtlasClient({ territories, totalCount, placeholderImages }: Prop
         description="Choose a scent family or browse all the oils."
         link={{ href: "/quiz", text: "Find a fragrance" }}
       >
-        The <em>Atlas</em>
+        The Atlas
       </PageIntro>
 
       <nav className="families" aria-label="Filter perfume oils">
