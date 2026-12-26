@@ -1,33 +1,17 @@
 import { Metadata } from 'next';
 import { sanityFetch } from '@/sanity/lib/client';
 import { allFieldJournalEntriesQuery } from '@/sanity/lib/queries';
-import { FieldJournalClient } from './FieldJournalClient';
+import { FieldJournalClient, type FieldJournalEntry } from './FieldJournalClient';
 
 export const metadata: Metadata = {
     title: 'Field Journal | Tarife Attär',
-    description: 'Field notes, distillation logs, and archival dispatches from laboratory expeditions. Explore rare materials and territory guides from the olfactory world.',
+    description: 'Read about perfume oils, the raw materials they contain and the places they come from.',
     openGraph: {
         title: 'Field Journal | Tarife Attär',
-        description: 'Field notes, distillation logs, and archival dispatches from laboratory expeditions.',
+        description: 'Read about perfume oils, the raw materials they contain and the places they come from.',
         type: 'website',
     },
 };
-
-interface FieldJournalEntry {
-    _id: string;
-    title: string;
-    slug: { current: string };
-    subtitle?: string;
-    excerpt?: string;
-    coverImage?: unknown;
-    author?: string;
-    publishedAt?: string;
-    category?: string;
-    territory?: string;
-    locationName?: string;
-    region?: string;
-    season?: string;
-}
 
 export default async function FieldJournalPage() {
     const entries = await sanityFetch<FieldJournalEntry[]>({

@@ -2,44 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { sanityFetch } from '@/sanity/lib/client';
 import { fieldJournalBySlugQuery, allFieldJournalEntriesQuery } from '@/sanity/lib/queries';
-import { FieldJournalEntryClient } from './FieldJournalEntryClient';
-
-interface ExpeditionData {
-    territory?: string;
-    locationName?: string;
-    gpsCoordinates?: {
-        latitude?: number;
-        longitude?: number;
-        display?: string;
-    };
-    region?: string;
-    season?: string;
-}
-
-interface SEOData {
-    metaTitle?: string;
-    metaDescription?: string;
-    ogImage?: unknown;
-    keywords?: string[];
-    canonicalUrl?: string;
-}
-
-interface FieldJournalEntry {
-    _id: string;
-    title: string;
-    slug: { current: string };
-    subtitle?: string;
-    excerpt?: string;
-    body?: unknown[];
-    coverImage?: unknown;
-    author?: string;
-    publishedAt?: string;
-    category?: string;
-    expeditionData?: ExpeditionData;
-    seo?: SEOData;
-    featuredProducts?: unknown[];
-    relatedEntries?: unknown[];
-}
+import { FieldJournalEntryClient, type FieldJournalEntry } from './FieldJournalEntryClient';
 
 interface PageProps {
     params: Promise<{ slug: string }>;
@@ -105,5 +68,5 @@ export default async function FieldJournalEntryPage({ params }: PageProps) {
         notFound();
     }
 
-    return <FieldJournalEntryClient entry={entry as any} />;
+    return <FieldJournalEntryClient entry={entry} />;
 }
