@@ -1,4 +1,6 @@
 import { cache } from "react";
+import { relicAtmosphere } from "@/lib/relic-atmosphere";
+import { storefront } from "@/lib/storefront-metadata";
 import { sanityFetch } from "@/sanity/lib/client";
 import { productBySlugQuery, placeholderImagesQuery, PlaceholderImagesQueryResult } from "@/sanity/lib/queries";
 import { shareImageUrlFor, urlForImage } from "@/sanity/lib/image";
@@ -27,9 +29,13 @@ const getOffersFor = cache(async (shopifyProductId?: string | number | null) => 
   return gid ? getProductOffers(gid) : null;
 });
 
-// Same image the product page shows: the Sanity photo when there is one,
-// otherwise the Shopify photo.
+// Keep share previews in sync with the visible image, including temporary art.
 function productImages(product: any, featuredImageUrl?: string | null) {
+  const atmosphere = relicAtmosphere(product);
+  if (atmosphere) {
+    const url = new URL(atmosphere.src, storefront).href;
+    return { full: url, share: url, atmosphere };
+  }
   if (product.mainImage) {
     const share = shareImageUrlFor(product.mainImage, { ...SHARE_IMAGE, bg: SHARE_PAD_COLOR });
     const full = urlForImage(product.mainImage)?.width(1600).url();
@@ -107,7 +113,9 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const offers = await getOffersFor(product.shopifyProductId);
   const images = productImages(product, offers?.featuredImageUrl);
   const shareImage = images
-    ? { url: images.share, ...SHARE_IMAGE, alt: `${product.title} ${noun.toLowerCase()} by Tarife Attar` }
+    ? { url: images.share, ...(images.atmosphere
+        ? { alt: images.atmosphere.alt }
+        : { ...SHARE_IMAGE, alt: `${product.title} ${noun.toLowerCase()} by Tarife Attar` }) }
     : null;
 
   return {

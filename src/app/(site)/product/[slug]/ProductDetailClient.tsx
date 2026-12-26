@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import { relicAtmosphere } from "@/lib/relic-atmosphere";
 import Link from "next/link";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, Plus, Minus, Gift, Calendar, Drop, Check, WarningCircle, Flame, Flower, Waves, TreeEvergreen, SpeakerHigh, Play, Pause, Compass } from "@phosphor-icons/react";
@@ -675,6 +676,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
   // Get Shopify image URL as fallback
   const shopifyImageUrl = product.shopifyPreviewImageUrl || product.shopifyImage;
+  const atmosphere = relicAtmosphere(product);
 
   const allImages = product.mainImage
     ? [product.mainImage, ...(product.gallery || [])]
@@ -914,6 +916,15 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-theme-charcoal/5 to-transparent pointer-events-none" />
                 </motion.div>
+              ) : atmosphere ? (
+                <Image
+                  src={atmosphere.src}
+                  alt={atmosphere.alt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                  priority
+                />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
                   <span className="font-mono text-xs uppercase tracking-widest opacity-20">
