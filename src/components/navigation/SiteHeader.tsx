@@ -228,7 +228,7 @@ export function SiteHeader() {
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   const linkClass = (href: string) =>
-    `font-mono text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 py-3 ${
+    `font-sans font-medium text-xs uppercase tracking-[0.1em] transition-colors duration-300 py-3 ${
       isActive(href)
         ? "text-theme-charcoal"
         : "text-theme-charcoal/75 hover:text-theme-charcoal"
@@ -362,7 +362,7 @@ export function SiteHeader() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="hidden md:block absolute inset-x-0 top-full z-50 bg-theme-alabaster border-b border-theme-charcoal/10 shadow-[0_30px_60px_-40px_rgba(26,26,26,0.45)]"
+              className="hidden md:block absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-var(--site-header-h))] overflow-y-auto bg-theme-alabaster border-b border-theme-charcoal/10 shadow-[0_30px_60px_-40px_rgba(26,26,26,0.45)]"
               onMouseEnter={cancelClose}
               onBlur={(e) => {
                 if (!e.currentTarget.contains(e.relatedTarget as Node)) scheduleClose();
@@ -449,15 +449,15 @@ export function SiteHeader() {
                         {s.label}
                       </Link>
                       {s.href === "/atlas" && (
-                        <ul className="pb-3 -mt-1 grid grid-cols-2 gap-x-5">
+                        <ul className="pb-3 -mt-1 grid grid-cols-2 gap-x-4 gap-y-2">
                           {TERRITORIES.map((t) => (
                             <li key={t.id}>
                               <Link
                                 href={`/atlas?territory=${t.id}`}
-                                className="flex items-center justify-between gap-2 min-h-11 font-mono text-[10px] uppercase tracking-[0.16em] text-theme-charcoal/75 hover:text-theme-charcoal"
+                                className="flex flex-col gap-1 py-1.5 min-h-11 font-sans text-sm font-medium text-theme-charcoal"
                               >
                                 <span>{t.name}</span>
-                                <span className="text-theme-charcoal/75 normal-case tracking-normal text-right text-xs">{t.tagline}</span>
+                                <span className="text-theme-charcoal/75 font-normal text-xs leading-relaxed">{t.tagline}</span>
                               </Link>
                             </li>
                           ))}
@@ -471,7 +471,7 @@ export function SiteHeader() {
                     <li key={s.href}>
                       <Link
                         href={s.href}
-                        className="flex items-center min-h-11 font-mono text-[10px] uppercase tracking-[0.22em] text-theme-charcoal/75 hover:text-theme-charcoal"
+                        className="flex items-center min-h-11 font-sans font-medium text-xs uppercase tracking-[0.1em] text-theme-charcoal/80 hover:text-theme-charcoal"
                       >
                         {s.label}
                       </Link>
@@ -484,7 +484,7 @@ export function SiteHeader() {
                         setDrawerOpen(false);
                         openChat();
                       }}
-                      className="flex items-center min-h-11 w-full font-mono text-[10px] uppercase tracking-[0.22em] text-theme-charcoal/75 hover:text-theme-charcoal"
+                      className="flex items-center min-h-11 w-full font-sans font-medium text-xs uppercase tracking-[0.1em] text-theme-charcoal/80 hover:text-theme-charcoal"
                     >
                       Concierge
                     </button>
@@ -492,7 +492,7 @@ export function SiteHeader() {
                 </ul>
               </nav>
 
-              <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-theme-charcoal/10 font-mono text-[9px] uppercase tracking-[0.22em] text-theme-charcoal/65">
+              <div className="px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] border-t border-theme-charcoal/10 font-sans text-xs leading-relaxed text-theme-charcoal/75">
                 Clean, skin-safe perfume oils for those who travel by scent.
               </div>
             </motion.aside>
@@ -507,17 +507,17 @@ export function SiteHeader() {
 
 function MegaPanel({ menu }: { menu: (typeof MENUS)[MenuKey] }) {
   return (
-    <div className="max-w-[1800px] mx-auto px-8 lg:px-12 py-10 min-h-[360px] grid grid-cols-12 gap-8 lg:gap-12">
+    <div className="max-w-[1600px] mx-auto pl-6 lg:pl-10 xl:pl-12 pr-12 py-8 xl:py-10 grid grid-cols-[1fr_1.65fr_1.15fr] xl:grid-cols-[1fr_2fr_1fr] gap-6 lg:gap-8 xl:gap-12 font-sans text-[0.8125rem] leading-relaxed text-theme-charcoal">
       {/* Introduction */}
-      <div className="col-span-3 flex flex-col">
-        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-theme-charcoal/70">
+      <div className="flex flex-col py-1">
+        <span className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-theme-charcoal/75 text-balance">
           {menu.eyebrow}
         </span>
-        <span className="mt-4 font-serif italic text-[34px] leading-none text-theme-charcoal">{menu.title}</span>
-        <p className="mt-4 font-serif text-[14px] leading-relaxed text-theme-charcoal/60 max-w-[30ch]">{menu.intro}</p>
+        <span className="mt-4 font-serif text-3xl xl:text-4xl tracking-tight">{menu.title}</span>
+        <p className="mt-2 text-theme-charcoal/75 max-w-[34ch] text-pretty">{menu.intro}</p>
         <Link
           href={menu.all.href}
-          className="mt-auto pt-6 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.22em] text-theme-charcoal hover:text-theme-gold transition-colors duration-300"
+          className="mt-auto pt-6 inline-flex items-center gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.1em] hover:text-[#765524] transition-colors"
         >
           {menu.all.label} <span aria-hidden>&rarr;</span>
         </Link>
@@ -525,27 +525,27 @@ function MegaPanel({ menu }: { menu: (typeof MENUS)[MenuKey] }) {
 
       {/* Doors into the section */}
       <ul
-        className={`col-span-6 grid gap-x-8 content-start border-l border-theme-charcoal/10 pl-8 lg:pl-12 ${
-          menu.links.length > 3 ? "grid-cols-2 [&>li:nth-last-child(2)]:border-b-0" : "grid-cols-1"
+        className={`grid gap-x-6 xl:gap-x-8 content-start border-l border-theme-charcoal/10 pl-6 lg:pl-8 xl:pl-12 ${
+          menu.links.length > 3 ? "xl:grid-cols-2 xl:[&>li:nth-last-child(2)]:border-b-0" : "grid-cols-1"
         }`}
       >
         {menu.links.map((l) => (
           <li key={l.label} className="border-b border-theme-charcoal/10 last:border-b-0">
-            <Link href={l.href} className="group/l flex items-start justify-between gap-6 py-5">
+            <Link href={l.href} className="group/l flex items-start justify-between gap-2 py-3 lg:py-4">
               <span className="min-w-0">
-                <span className="block font-serif italic text-[22px] leading-tight text-theme-charcoal group-hover/l:text-theme-gold transition-colors duration-300">
+                <span className="block text-base font-medium leading-snug group-hover/l:text-[#765524] transition-colors">
                   {l.label}
                 </span>
-                <span className="mt-1.5 block font-serif text-[13px] leading-snug text-theme-charcoal/75">{l.note}</span>
+                <span className="mt-1 block text-theme-charcoal/75 text-pretty">{l.note}</span>
                 {l.meta && (
-                  <span className="mt-2.5 block font-mono text-[9px] uppercase tracking-[0.22em] text-theme-charcoal/40">
+                  <span className="mt-2 block text-xs text-theme-charcoal/75">
                     {l.meta}
                   </span>
                 )}
               </span>
               <span
                 aria-hidden
-                className="mt-1.5 font-mono text-[11px] text-theme-charcoal/25 -translate-x-1 group-hover/l:translate-x-0 group-hover/l:text-theme-gold transition-all duration-300"
+                className="text-base leading-snug text-theme-charcoal/55 -translate-x-1 group-hover/l:translate-x-0 group-hover/l:text-[#765524] transition-all duration-300"
               >
                 &rarr;
               </span>
@@ -557,13 +557,13 @@ function MegaPanel({ menu }: { menu: (typeof MENUS)[MenuKey] }) {
       {/* Featured card */}
       <Link
         href={menu.feature.href}
-        className="col-span-3 group/f flex flex-col bg-theme-charcoal text-theme-alabaster p-7 min-h-[220px]"
+        className="group/f flex flex-col bg-theme-charcoal text-theme-alabaster p-5 lg:p-6 xl:p-7 min-h-[220px]"
       >
-        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-theme-gold">{menu.feature.eyebrow}</span>
-        <span className="mt-4 font-serif italic text-[26px] leading-[1.1]">{menu.feature.title}</span>
-        <span className="mt-3 font-serif text-[13px] leading-relaxed text-theme-alabaster/65">{menu.feature.body}</span>
-        <span className="mt-auto pt-6 font-mono text-[9px] uppercase tracking-[0.22em] text-theme-alabaster group-hover/f:text-theme-gold transition-colors duration-300">
-          {menu.feature.cta} &rarr;
+        <span className="text-[0.6875rem] font-medium uppercase tracking-[0.12em] text-theme-gold text-balance">{menu.feature.eyebrow}</span>
+        <span className="mt-4 font-serif text-2xl xl:text-[1.625rem] leading-tight tracking-tight text-balance">{menu.feature.title}</span>
+        <span className="mt-2 text-theme-alabaster/80 text-pretty">{menu.feature.body}</span>
+        <span className="mt-auto pt-6 text-[0.6875rem] font-medium uppercase tracking-[0.1em] group-hover/f:text-theme-gold transition-colors">
+          {menu.feature.cta}<span aria-hidden>&nbsp;&rarr;</span>
         </span>
       </Link>
     </div>
