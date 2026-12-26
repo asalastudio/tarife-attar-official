@@ -1,3 +1,5 @@
+import { pageMetadata } from '@/lib/storefront-metadata';
+import { storyDetails } from '../stories';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { sanityFetch } from '@/sanity/lib/client';
@@ -23,9 +25,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  const story = storyDetails(entry);
+  const meta = pageMetadata(
+    `/journal/${slug}`,
+    story.title,
+    entry.seoDescription || story.summary || 'A story from the Tarifé Attär Journal.'
+  );
   return {
-    title: `${entry.title} | Tarife Attär Journal`,
-    description: entry.seoDescription || entry.excerpt || 'A journal entry from the Tarife Attär archive.',
+    ...meta,
+    openGraph: { ...meta.openGraph, type: 'article', publishedTime: entry.publishedAt },
   };
 }
 

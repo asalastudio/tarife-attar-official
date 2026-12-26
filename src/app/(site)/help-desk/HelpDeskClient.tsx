@@ -141,7 +141,7 @@ export default function HelpDeskClient({ articles }: { articles: HelpArticle[] }
 
 
       {/* Content */}
-      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16 pb-32">
+      <main id="main-content" tabIndex={-1} className="service flex-1 px-5 md:px-20 py-12 md:py-16 pb-32">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

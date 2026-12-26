@@ -1,8 +1,15 @@
+import { pageMetadata } from '@/lib/storefront-metadata';
 import Link from 'next/link';
 import { ConvexHttpClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { GlobalFooter } from '@/components/navigation';
 import HelpDeskClient, { type HelpArticle } from './HelpDeskClient';
+
+export const metadata = pageMetadata(
+  '/help-desk',
+  'Help Desk',
+  'Find answers about fragrance care, shipping and returns, or contact our team about an order.'
+);
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +35,7 @@ export default async function HelpDeskPage() {
 
   return (
     <>
-      <main className="service-note">
+      <main id="main-content" tabIndex={-1} className="service-note">
         <h1>Help desk</h1>
         <p>For shipping, returns and fragrance care, visit the FAQ. For help with an order, contact us directly.</p>
         <div>

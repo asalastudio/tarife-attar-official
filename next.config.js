@@ -189,17 +189,21 @@ const nextConfig = {
       { source: '/product/amer', destination: '/product/carmel', permanent: true },
 
       // =======================================================================
-      // ARCHIVE PRODUCTS → /atlas (until /archive page is built)
+      // ARCHIVE PRODUCTS → /atlas
       // =======================================================================
       { source: '/product/ancient', destination: '/atlas', permanent: false },
       { source: '/product/cairo', destination: '/atlas', permanent: false },
-      { source: '/product/regatta', destination: '/atlas', permanent: false },
       { source: '/product/onyx', destination: '/atlas', permanent: false },
       { source: '/product/kalahari', destination: '/atlas', permanent: false },
 
       // =======================================================================
       // LEGACY SHOPIFY SLUGS → FINAL WAYPOINT SLUGS (/product/ paths)
       // =======================================================================
+      { source: '/product/regatta', destination: '/product/tangiers', permanent: false },
+      { source: '/product/pacific-moss', destination: '/product/astoria', permanent: false },
+      { source: '/product/honey-oud', destination: '/product/saana', permanent: false },
+      { source: '/product/sicilian-oud', destination: '/product/sicily', permanent: false },
+      { source: '/product/del-mar', destination: '/product/big-sur', permanent: false },
       { source: '/product/granada-amber', destination: '/product/granada', permanent: true },
       { source: '/product/honey-oudh', destination: '/product/saana', permanent: true },
       { source: '/product/vanilla-sands', destination: '/product/malabar', permanent: true },
@@ -240,6 +244,12 @@ const nextConfig = {
       // =======================================================================
       // SHOPIFY /products/ (PLURAL) → FINAL WAYPOINT SLUGS
       // =======================================================================
+      { source: '/products/regatta', destination: '/product/tangiers', permanent: false },
+      { source: '/products/pacific-moss', destination: '/product/astoria', permanent: false },
+      { source: '/products/honey-oud', destination: '/product/saana', permanent: false },
+      { source: '/products/sicilian-oud', destination: '/product/sicily', permanent: false },
+      { source: '/products/del-mar', destination: '/product/big-sur', permanent: false },
+      { source: '/products/oud-and-tobacco', destination: '/product/havana', permanent: false },
       { source: '/products/granada-amber', destination: '/product/granada', permanent: true },
       { source: '/products/honey-oudh', destination: '/product/saana', permanent: true },
       { source: '/products/vanilla-sands', destination: '/product/malabar', permanent: true },
@@ -265,7 +275,6 @@ const nextConfig = {
       { source: '/products/blue-oudh', destination: '/product/bahrain', permanent: true },
       { source: '/products/china-rain', destination: '/product/meishan', permanent: true },
       { source: '/products/coconut-jasmine', destination: '/product/bahia', permanent: true },
-      { source: '/products/regatta', destination: '/atlas', permanent: false },
       { source: '/products/black-oud', destination: '/product/riyadh', permanent: true },
       { source: '/products/spanish-sandalwood', destination: '/product/hudson', permanent: true },
       { source: '/products/white-amber', destination: '/product/carmel', permanent: true },

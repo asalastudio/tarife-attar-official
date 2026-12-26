@@ -106,14 +106,13 @@ export function ChatPanel() {
       });
       if (!res.ok) throw new Error("Support request failed");
       const data = await res.json().catch(() => ({}));
-      const ref = typeof data?.ticketNumber === "string" ? data.ticketNumber : null;
+      if (data?.stored !== true || !data?.ticketNumber) throw new Error("Ticket not confirmed");
+      const ref = data.ticketNumber;
       setLocalMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: ref
-            ? `Your message is with the team. Reference ${ref}. A person will reply to ${handoff.email.trim()}.`
-            : `Your message is with the team. A person will reply to ${handoff.email.trim()}.`,
+          content: `Your message is with the team. Reference ${ref}. A person will reply to ${handoff.email.trim()}.`,
         },
       ]);
       setHandoffOpen(false);
@@ -138,7 +137,8 @@ export function ChatPanel() {
 
   useEffect(() => {
     if (isChatOpen) {
-      setTimeout(() => inputRef.current?.focus(), 500);
+      const timer = setTimeout(() => inputRef.current?.focus(), 500);
+      return () => clearTimeout(timer);
     }
   }, [isChatOpen]);
 
@@ -211,8 +211,8 @@ export function ChatPanel() {
   return (
     <motion.div
       ref={panelRef}
-      role="dialog"
-      aria-label="Concierge"
+      role={isChatOpen ? "dialog" : undefined}
+      aria-label={isChatOpen ? "Concierge" : undefined}
       aria-modal={isPhone && isChatOpen ? true : undefined}
       initial={false}
       animate={{ x: isChatOpen ? 0 : "100%" }}
@@ -225,6 +225,8 @@ export function ChatPanel() {
         animate={{ opacity: isChatOpen ? 0 : 1, x: isChatOpen ? 20 : 0 }}
         transition={{ duration: 0.3 }}
         onClick={toggleChat}
+        disabled={isChatOpen}
+        aria-hidden={isChatOpen}
         aria-label="Open the concierge"
         className={`absolute top-1/2 -translate-y-1/2 -left-12 hidden md:flex flex-col items-center justify-center w-12 py-6 bg-theme-charcoal text-theme-alabaster rounded-l-md hover:w-14 hover:-left-14 transition-all shadow-xl group border border-r-0 border-theme-charcoal/20 ${
           isChatOpen ? "pointer-events-none" : "cursor-pointer"
@@ -235,6 +237,11 @@ export function ChatPanel() {
         </span>
       </motion.button>
 
+      <div
+        className="contents"
+        aria-hidden={!isChatOpen}
+        ref={node => { if (node) node.inert = !isChatOpen; }}
+      >
       {/* ─── Header ─── */}
       <div className="flex items-center justify-between p-6 border-b border-theme-charcoal/5 bg-white/40 backdrop-blur-md shrink-0">
         <div>
@@ -360,6 +367,7 @@ export function ChatPanel() {
                   id="handoff-name"
                   type="text"
                   autoComplete="name"
+                  aria-label="Your name"
                   placeholder="Your name"
                   value={handoff.name}
                   onChange={(e) => setHandoff({ ...handoff, name: e.target.value })}
@@ -369,6 +377,7 @@ export function ChatPanel() {
                   id="handoff-email"
                   type="email"
                   autoComplete="email"
+                  aria-label="Email"
                   placeholder="Email"
                   value={handoff.email}
                   onChange={(e) => setHandoff({ ...handoff, email: e.target.value })}
@@ -377,6 +386,7 @@ export function ChatPanel() {
                 <input
                   id="handoff-order"
                   type="text"
+                  aria-label="Order number, if you have one"
                   placeholder="Order number, if you have one"
                   value={handoff.orderNumber}
                   onChange={(e) => setHandoff({ ...handoff, orderNumber: e.target.value })}
@@ -385,6 +395,7 @@ export function ChatPanel() {
                 <textarea
                   id="handoff-message"
                   rows={3}
+                  aria-label="What can the team help with?"
                   placeholder="What can the team help with?"
                   value={handoff.message}
                   onChange={(e) => setHandoff({ ...handoff, message: e.target.value })}
@@ -393,7 +404,7 @@ export function ChatPanel() {
               </div>
               {handoffState === "error" && (
                 <p className="mt-2 font-sans text-[12px] text-red-800/80">
-                  Name, email and a message are needed. If it keeps failing, write to support@tarifeattar.com.
+                  We couldn’t confirm your message. Check your details, try again or email support@tarifeattar.com.
                 </p>
               )}
               <button
@@ -442,6 +453,7 @@ export function ChatPanel() {
             type="text"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
+            aria-label="Message the concierge"
             placeholder="Ask about scents, orders, or anything..."
             className="w-full bg-white border border-theme-charcoal/20 px-4 py-3.5 pr-14 font-sans text-base md:[@media(pointer:fine)]:text-sm placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold focus:ring-1 focus:ring-theme-gold/30 rounded-full shadow-sm"
             onKeyDown={(e) => {
@@ -472,6 +484,7 @@ export function ChatPanel() {
           <EnvelopeSimple weight="thin" className="w-3 h-3" />
           Leave a message for the team
         </button>
+      </div>
       </div>
     </motion.div>
   );

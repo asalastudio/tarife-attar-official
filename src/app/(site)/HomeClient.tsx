@@ -48,7 +48,7 @@ export function HomeClient({ children }: { children?: ReactNode }) {
 
   return (
     <>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className={styles.road} aria-labelledby="atlas-title">
           <Image
             className={styles.frame}

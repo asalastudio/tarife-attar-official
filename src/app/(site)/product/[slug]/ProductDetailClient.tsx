@@ -559,7 +559,7 @@ const TrustBadges = ({ collectionType, product }: { collectionType: Product['col
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 border-t border-theme-charcoal/5">
       {badges.map((badge, i) => (
-        <div key={i} className="flex items-center gap-2 opacity-60">
+        <div key={i} className="flex items-center gap-2 opacity-85">
           <badge.icon className="w-3 h-3 text-theme-gold" />
           <span className="font-mono text-[9px] md:text-[10px] uppercase tracking-wider whitespace-nowrap">
             {badge.label}
@@ -833,7 +833,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
       {/* Header */}
 
       {/* Main Content - Split Layout - Extra bottom padding on mobile for sticky button */}
-      <div className="pt-6 md:pt-10 pb-16 md:pb-20">
+      <main id="main-content" tabIndex={-1} className="pt-6 md:pt-10 pb-16 md:pb-20">
         <div className="max-w-[1800px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 px-5 md:px-24">
           {/* Left: Product Images */}
           <div className="space-y-4">
@@ -1343,11 +1343,12 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
               </div>
             )}
 
-            {/* Collapsible Sections */}
+            {(product.perfumer || product.notes?.top?.length || product.notes?.heart?.length || product.notes?.base?.length) ? (
             <div className="space-y-2 pt-8 border-t border-theme-charcoal/10">
 
               {/* Notes & Ingredients */}
               <button
+                aria-expanded={expandedSections.notes}
                 onClick={() => toggleSection("notes")}
                 className="w-full flex items-center justify-between py-4 font-mono text-xs md:text-sm uppercase tracking-widest opacity-90 hover:opacity-100 transition-opacity"
               >
@@ -1427,6 +1428,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                 )}
               </AnimatePresence>
             </div>
+            ) : null}
           </div>
         </div>
 
@@ -1482,7 +1484,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
             </div>
           </div>
         )}
-      </div>
+      </main>
 
       <GlobalFooter theme={theme.footerTheme} hideQuiz={isRelic} />
 

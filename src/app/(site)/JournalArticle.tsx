@@ -112,7 +112,7 @@ export function JournalArticle({ journal, entry, category, children }: ArticlePr
 
     return (
         <div className="min-h-screen bg-theme-alabaster text-theme-charcoal">
-            <main>
+            <main id="main-content" tabIndex={-1}>
                 <nav aria-label={journal} className="max-w-3xl mx-auto px-5 sm:px-8 py-4">
                     <Link href={href} className="inline-flex items-center gap-2 min-h-11 font-sans text-sm font-medium hover:underline underline-offset-4">
                         <ArrowLeft aria-hidden size={17} />

@@ -108,7 +108,7 @@ const MENUS: Record<
     intro: "Choose a set of smaller sizes to give or try at home.",
     all: { label: "View all gifts", href: "/gift" },
     links: [
-      { label: "The Traveler Set", href: "/gift", note: "Several perfume oils in one set." },
+      { label: "The Traveler Set", href: "/product/the-traveler-set", note: "Several perfume oils in one set." },
       { label: "Travel sizes", href: "/atlas", note: "Explore travel sizes and check current availability." },
       { label: "From the Relic", href: "/relic", note: "Browse rare oils and resins." },
     ],
@@ -403,9 +403,8 @@ export function SiteHeader() {
       <AnimatePresence>
         {drawerOpen && (
           <>
-            <motion.button
-              type="button"
-              aria-label="Close menu"
+            <motion.div
+              aria-hidden="true"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

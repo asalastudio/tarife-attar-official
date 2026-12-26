@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/storefront-metadata';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { sanityFetch } from '@/sanity/lib/client';
@@ -23,23 +24,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         };
     }
 
-    const title = entry.seo?.metaTitle || `${entry.title} | Tarife Attär Field Journal`;
+    const title = (entry.seo?.metaTitle || entry.title).replace(/\s*\|\s*Tarif[eé] Att[aä]r$/i, '');
     const description = entry.seo?.metaDescription || entry.excerpt || 'A dispatch from the Tarife Attär field journal.';
 
+    const meta = pageMetadata(`/field-journal/${slug}`, title, description);
     return {
-        title,
-        description,
+        ...meta,
         keywords: entry.seo?.keywords,
         openGraph: {
-            title,
-            description,
+            ...meta.openGraph,
             type: 'article',
             publishedTime: entry.publishedAt,
             authors: entry.author ? [entry.author] : undefined,
         },
         alternates: entry.seo?.canonicalUrl ? {
             canonical: entry.seo.canonicalUrl,
-        } : undefined,
+        } : meta.alternates,
     };
 }
 

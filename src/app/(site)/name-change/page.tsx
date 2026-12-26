@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { MagnifyingGlass, ArrowRight, Sparkle } from "@phosphor-icons/react";
@@ -9,7 +10,8 @@ import { GlobalFooter } from "@/components/navigation";
 // ─── Territory Data ─────────────────────────────────────────────────────────
 
 interface Fragrance {
-  legacyName: string | null; // null = new to the Atlas
+  legacyName: string | null;
+  aliases?: string[];
   atlasName: string;
   scentNotes: string;
   inspiredBy: string;
@@ -37,10 +39,10 @@ const TERRITORIES: Territory[] = [
     textColor: "text-[#D4854A]",
     fragrances: [
       { legacyName: "Oud Fire", atlasName: "ADEN", scentNotes: "Warm oud, fire-roasted amber", inspiredBy: "Yemen" },
-      { legacyName: null, atlasName: "BEIRUT", scentNotes: "Blood mandarin, cinnamon, leather, amber", inspiredBy: "Lebanon" },
+      { legacyName: null, aliases: ["Frankincense and Myrrh", "Frankincense & Myrrh"], atlasName: "BEIRUT", scentNotes: "Blood mandarin, cinnamon, leather, amber", inspiredBy: "Lebanon" },
       { legacyName: "Granada Amber", atlasName: "GRANADA", scentNotes: "Spanish amber, Moorish garden", inspiredBy: "Spain" },
       { legacyName: "Teeb Musk", atlasName: "TARIFA", scentNotes: "White flowers, jasmine, powdery musk", inspiredBy: "Spain" },
-      { legacyName: "Honey Oud", atlasName: "SAANA", scentNotes: "Honey, cinnamon, leather, oud", inspiredBy: "Yemen" },
+      { legacyName: "Honey Oud", aliases: ["Honey Oudh"], atlasName: "SAANA", scentNotes: "Honey, cinnamon, leather, oud", inspiredBy: "Yemen" },
       { legacyName: "Black Musk", atlasName: "SERENGETI", scentNotes: "Dark musk, ancient resin, deep gravity", inspiredBy: "Tanzania" },
       { legacyName: "Vanilla Sands", atlasName: "MALABAR", scentNotes: "Vanilla, caramel, warm amber, musk", inspiredBy: "India" },
     ],
@@ -56,10 +58,10 @@ const TERRITORIES: Territory[] = [
     fragrances: [
       { legacyName: "Coconut Jasmine", atlasName: "BAHIA", scentNotes: "Brazilian coast, jasmine, warm coconut", inspiredBy: "Brazil" },
       { legacyName: "Blue Oud", atlasName: "BAHRAIN", scentNotes: "Pearl diver's musk, gulf breeze", inspiredBy: "Bahrain" },
-      { legacyName: "Del Mare", atlasName: "BIG SUR", scentNotes: "Pacific coast, salt mist, wild cliffs", inspiredBy: "California" },
+      { legacyName: "Del Mar", aliases: ["Del Mare"], atlasName: "BIG SUR", scentNotes: "Pacific coast, salt mist, wild cliffs", inspiredBy: "California" },
       { legacyName: "China Rain", atlasName: "MEISHAN", scentNotes: "Green notes, white lily, musk", inspiredBy: "China" },
-      { legacyName: null, atlasName: "MONACO", scentNotes: "Mediterranean luxury, coastal elegance", inspiredBy: "Monaco" },
-      { legacyName: "Dubai Musk", atlasName: "TANGIERS", scentNotes: "Airy white musk, mustahara", inspiredBy: "Morocco" },
+      { legacyName: "Dubai Musk", atlasName: "MONACO", scentNotes: "Mediterranean luxury, coastal elegance", inspiredBy: "Monaco" },
+      { legacyName: "Regatta", atlasName: "TANGIERS", scentNotes: "Airy white musk, mustahara", inspiredBy: "Morocco" },
       { legacyName: null, atlasName: "TIGRIS", scentNotes: "Ancient river, flowing aquatic musk", inspiredBy: "Iraq" },
     ],
   },
@@ -90,12 +92,12 @@ const TERRITORIES: Territory[] = [
     bgColor: "bg-[#6B7F5E]",
     textColor: "text-[#6B7F5E]",
     fragrances: [
-      { legacyName: null, atlasName: "ASTORIA", scentNotes: "Mossy forest, ancient cedar", inspiredBy: "Oregon" },
-      { legacyName: "Oud Tobacco", atlasName: "HAVANA", scentNotes: "Dark leaf, cured wood, smoky", inspiredBy: "Cuba" },
-      { legacyName: "Marrakesh", atlasName: "MARRAKESH", scentNotes: "Moroccan spice market, warm cedar", inspiredBy: "Morocco" },
+      { legacyName: "Pacific Moss", atlasName: "ASTORIA", scentNotes: "Mossy forest, ancient cedar", inspiredBy: "Oregon" },
+      { legacyName: "Oud & Tobacco", aliases: ["Oud Tobacco", "Oud and Tobacco"], atlasName: "HAVANA", scentNotes: "Dark leaf, cured wood, smoky", inspiredBy: "Cuba" },
+      { legacyName: null, atlasName: "MARRAKESH", scentNotes: "Moroccan spice market, warm cedar", inspiredBy: "Morocco" },
       { legacyName: "Black Oud", atlasName: "RIYADH", scentNotes: "Arabian oud, noble wood", inspiredBy: "Saudi Arabia" },
       { legacyName: "Oud Aura", atlasName: "SAMARKAND", scentNotes: "Royal oud, ceremonial wood", inspiredBy: "Uzbekistan" },
-      { legacyName: "Sicilian Oudh", atlasName: "SICILY", scentNotes: "Citrus grove, Mediterranean oud", inspiredBy: "Italy" },
+      { legacyName: "Sicilian Oud", aliases: ["Sicilian Oudh"], atlasName: "SICILY", scentNotes: "Citrus grove, Mediterranean oud", inspiredBy: "Italy" },
       { legacyName: "Spanish Sandalwood", atlasName: "HUDSON", scentNotes: "Sandalwood, cedar, leather, musk", inspiredBy: "New York" },
     ],
   },
@@ -111,13 +113,14 @@ export default function NameChangePage() {
   const filteredTerritories = useMemo(() => {
     if (!searchQuery.trim()) return TERRITORIES;
 
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     return TERRITORIES.map((territory) => ({
       ...territory,
       fragrances: territory.fragrances.filter(
         (f) =>
           f.atlasName.toLowerCase().includes(q) ||
           (f.legacyName && f.legacyName.toLowerCase().includes(q)) ||
+          f.aliases?.some(alias => alias.toLowerCase().includes(q)) ||
           f.scentNotes.toLowerCase().includes(q) ||
           f.inspiredBy.toLowerCase().includes(q)
       ),
@@ -134,7 +137,7 @@ export default function NameChangePage() {
 
 
       {/* Hero */}
-      <main className="service flex-1">
+      <main id="main-content" tabIndex={-1} className="service flex-1">
         <section className="px-6 md:px-24 pt-20 pb-16">
           <div className="max-w-4xl mx-auto text-center">
             <motion.div
@@ -163,8 +166,9 @@ export default function NameChangePage() {
             >
               <MagnifyingGlass weight="thin" className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-theme-industrial" />
               <input
-                type="text"
-                placeholder="Search by old name, new name, or scent notes..."
+                type="search"
+                aria-label="Search fragrances by name or scent notes"
+                placeholder="Name or scent notes"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-12 pr-4 py-4 bg-white/70 border border-theme-charcoal/20 rounded-sm font-mono text-base tracking-wide placeholder:text-theme-charcoal/50 focus:outline-none focus:border-theme-gold focus:ring-1 focus:ring-theme-gold/30 transition-all font-medium"
@@ -173,7 +177,7 @@ export default function NameChangePage() {
                 <motion.span
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-xs uppercase tracking-wider text-theme-charcoal/80 font-semibold"
+                  role="status" className="absolute right-0 top-full pt-2 text-sm text-theme-charcoal/80"
                 >
                   {totalResults} {totalResults === 1 ? "result" : "results"}
                 </motion.span>
@@ -185,7 +189,7 @@ export default function NameChangePage() {
         {/* Territory Sections */}
         <section className="px-6 md:px-24 pb-24">
           <div className="max-w-5xl mx-auto">
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
               {filteredTerritories.length === 0 ? (
                 <motion.div
                   key="no-results"
@@ -222,7 +226,6 @@ export default function NameChangePage() {
                       <div>
                         <h2
                           className="text-4xl md:text-5xl font-serif italic tracking-tight"
-                          style={{ color: territory.color }}
                         >
                           {territory.name}
                         </h2>
@@ -243,14 +246,8 @@ export default function NameChangePage() {
                             duration: 0.5,
                             delay: 0.1 * tIdx + 0.05 * fIdx,
                           }}
-                          className="group relative bg-white border border-theme-charcoal/10 p-6 hover:shadow-md transition-all duration-300 rounded-sm"
+                          className="group relative border-t border-theme-charcoal/25 pt-5 pb-4"
                         >
-                          {/* Left accent bar */}
-                          <div
-                            className="absolute left-0 top-0 bottom-0 w-1 opacity-60 group-hover:opacity-100 transition-opacity duration-300 rounded-l-sm"
-                            style={{ backgroundColor: territory.color }}
-                          />
-
                           {/* Legacy Name */}
                           <div className="mb-3">
                             {fragrance.legacyName ? (
@@ -258,9 +255,7 @@ export default function NameChangePage() {
                                 {fragrance.legacyName}
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider leading-tight font-semibold"
-                                style={{ color: territory.color }}
-                              >
+                              <span className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider leading-tight">
                                 <Sparkle weight="thin" className="w-3.5 h-3.5" />
                                 New to the Atlas
                               </span>
@@ -272,8 +267,13 @@ export default function NameChangePage() {
                             {fragrance.legacyName && (
                               <ArrowRight weight="thin" className="w-4 h-4 text-theme-gold opacity-80" />
                             )}
-                            <h3 className="text-3xl font-serif italic tracking-wide">
-                              {fragrance.atlasName}
+                            <h3 className="text-2xl font-serif">
+                              <Link
+                                href={`/product/${fragrance.atlasName.toLowerCase().replace(/\s+/g, "-")}`}
+                                className="after:absolute after:inset-0 group-hover:underline underline-offset-4"
+                              >
+                                {fragrance.atlasName}
+                              </Link>
                             </h3>
                           </div>
 

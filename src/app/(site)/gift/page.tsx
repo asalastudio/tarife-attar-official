@@ -1,22 +1,15 @@
+import { pageMetadata } from '@/lib/storefront-metadata';
 import { collectionAvailability } from "@/lib/shopify/featured-products";
 import { getFeaturedAvailability } from "@/lib/shopify/client";
 import { sanityFetch } from "@/sanity/lib/client";
 import { giftProductsQuery, placeholderImagesQuery, PlaceholderImagesQueryResult } from "@/sanity/lib/queries";
 import { GiftClient } from "./GiftClient";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: 'The Gift: Curated Sets & Travel Collections',
-  description: 'Curated gift sets and travel collections. Assorted perfume oils, bundled and ready to give.',
-  openGraph: {
-    title: 'The Gift: Curated Sets & Travel Collections | Tarife Attar',
-    description: 'Curated gift sets and travel collections. Assorted perfume oils, bundled and ready to give.',
-    url: 'https://tarifeattar.com/gift',
-  },
-  alternates: {
-    canonical: 'https://tarifeattar.com/gift',
-  },
-};
+export const metadata = pageMetadata(
+  '/gift',
+  'Gift Sets',
+  'Explore the Traveler Set and compare the fragrances, sizes and prices in our collection of perfume oil gifts.'
+);
 
 interface GiftProduct {
   _id: string;

@@ -1,17 +1,13 @@
-import { Metadata } from 'next';
+import { pageMetadata } from '@/lib/storefront-metadata';
 import { sanityFetch } from '@/sanity/lib/client';
 import { allFieldJournalEntriesQuery } from '@/sanity/lib/queries';
 import { FieldJournalClient, type FieldJournalEntry } from './FieldJournalClient';
 
-export const metadata: Metadata = {
-    title: 'Field Journal | Tarife Attär',
-    description: 'Read about perfume oils, the raw materials they contain and the places they come from.',
-    openGraph: {
-        title: 'Field Journal | Tarife Attär',
-        description: 'Read about perfume oils, the raw materials they contain and the places they come from.',
-        type: 'website',
-    },
-};
+export const metadata = pageMetadata(
+  '/field-journal',
+  'Field Journal',
+  'Read about perfume oils, the raw materials they contain and the places they come from.'
+);
 
 export default async function FieldJournalPage() {
     const entries = await sanityFetch<FieldJournalEntry[]>({

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/storefront-metadata';
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/client";
 import { featuredProductsQuery, placeholderImagesQuery, PlaceholderImagesQueryResult, portsOfCallQuery, PortOfCall, giftProductsQuery } from "@/sanity/lib/queries";
@@ -6,20 +7,12 @@ import { availableFeaturedProducts } from "@/lib/shopify/featured-products";
 import { getFeaturedAvailability } from "@/lib/shopify/client";
 import { HomeClient } from "./HomeClient";
 import { HomeSections, type GiftProduct } from "./HomeSections";
-import type { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
-  description: 'Explore 28 perfume oils in the Atlas, browse rare attars in the Relic collection, or find a fragrance by its notes.',
-  openGraph: {
-    title: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
-    description: 'Explore the Atlas collection of perfume oils and the Relic collection of rare attars.',
-    url: 'https://tarifeattar.com',
-  },
-  alternates: {
-    canonical: 'https://tarifeattar.com',
-  },
-};
+export const metadata = pageMetadata(
+  '/',
+  'Artisanal Perfume Oils & Rare Attars',
+  'Explore perfume oils in the Atlas, browse rare attars in the Relic collection, or find a fragrance by its notes.'
+);
 
 export default function Home() {
   return (

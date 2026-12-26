@@ -21,7 +21,6 @@ interface Territory {
   tagline: string;
   description: string;
   color: string;
-  count: number;
   products: Array<{
     _id: string;
     title: string;
@@ -49,20 +48,23 @@ interface Territory {
 
 interface Props {
   territories: Territory[];
-  totalCount: number;
   placeholderImages?: PlaceholderImagesQueryResult | null;
 }
 
-export function AtlasClient({ territories, totalCount, placeholderImages }: Props) {
+export function AtlasClient({ territories, placeholderImages }: Props) {
 
   const searchParams = useSearchParams();
   const [availableOnly, setAvailableOnly] = useState(false);
-  const destinations = territories.flatMap(t => t.products)
+  const requested = searchParams.get("territory")?.toLowerCase();
+  const activeTerritory = territories.find(t => t.id === requested)?.id ?? null;
+  const visible = territories
+    .filter(t => activeTerritory === null || activeTerritory === t.id)
+    .map(t => availableOnly ? { ...t, products: t.products.filter(p => p.inStock === true) } : t);
+  const oils = visible.flatMap(t => t.products);
+  const destinations = oils
     .filter(p => p.gpsCoordinates && p.slug?.current)
     .map(p => ({ name: p.evocationLocation || p.title, coordinates: p.gpsCoordinates, slug: p.slug.current }))
     .sort((a, b) => a.name.localeCompare(b.name, "en"));
-  const requested = searchParams.get("territory")?.toLowerCase();
-  const activeTerritory = territories.find(t => t.id === requested)?.id ?? null;
 
   function handleTerritorySelect(id: string | null) {
     const url = new URL(window.location.href);
@@ -73,8 +75,9 @@ export function AtlasClient({ territories, totalCount, placeholderImages }: Prop
 
   return (
     <div className="collection atlas min-h-screen bg-theme-alabaster text-theme-charcoal overflow-x-hidden">
+      <main id="main-content" tabIndex={-1}>
       <PageIntro
-        label={`${totalCount} perfume oils`}
+        label={<span role="status">{oils.length} {oils.length === 1 ? "perfume oil" : "perfume oils"}</span>}
         description="Choose a scent family or browse all the oils."
         link={{ href: "/quiz", text: "Find a fragrance" }}
       >
@@ -98,15 +101,13 @@ export function AtlasClient({ territories, totalCount, placeholderImages }: Prop
           <input type="checkbox" checked={availableOnly} onChange={e => setAvailableOnly(e.target.checked)} />
           In stock only
         </label>
-        <a href="#places">Browse by destination ↓</a>
+        {destinations.length > 0 && <a href="#places">Browse by destination ↓</a>}
       </div>
 
       {/* Territories Grid */}
       <section className="pb-20 md:pb-24 px-4 md:px-24">
         <div className="max-w-[1800px] mx-auto space-y-8 md:space-y-12">
-          {territories
-            .filter((t) => activeTerritory === null || activeTerritory === t.id)
-            .map(t => availableOnly ? { ...t, products: t.products.filter(p => p.inStock === true) } : t)
+          {visible
             .map((territory, index) => (
               <motion.div
                 key={territory.id}
@@ -242,6 +243,7 @@ export function AtlasClient({ territories, totalCount, placeholderImages }: Prop
 
       <DestinationIndex destinations={destinations} />
 
+      </main>
       <GlobalFooter theme="dark" />
     </div>
   );

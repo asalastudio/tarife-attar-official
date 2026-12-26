@@ -204,6 +204,8 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
                 <form onSubmit={handleSubscribe} className="w-full space-y-4">
                   <input 
                     type="email"
+                    aria-label="Newsletter email address"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Your email address"

@@ -34,6 +34,7 @@ export interface CreateTicketInput {
 export interface CreatedTicket {
   id: string;
   ticketNumber: string;
+  attachmentSaved: boolean;
 }
 
 const INQUIRY_TYPES = new Set([
@@ -89,9 +90,9 @@ export async function createTicket(input: CreateTicketInput): Promise<CreatedTic
   if (input.attachmentData && input.attachmentName) {
     try {
       attachment = await uploadAttachment(input.attachmentData, input.attachmentName);
-    } catch (err) {
+    } catch {
       // An attachment must never block the ticket itself.
-      console.warn("[Support] Attachment upload failed:", err instanceof Error ? err.message : err);
+      console.warn("[Support] Attachment upload failed");
     }
   }
 
@@ -127,5 +128,5 @@ export async function createTicket(input: CreateTicketInput): Promise<CreatedTic
   };
 
   const created = await client.create(doc);
-  return { id: created._id, ticketNumber };
+  return { id: created._id, ticketNumber, attachmentSaved: Boolean(attachment) };
 }

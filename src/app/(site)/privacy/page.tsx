@@ -12,7 +12,7 @@ export default function PrivacyPage() {
 
 
       {/* Content */}
-      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16">
+      <main id="main-content" tabIndex={-1} className="service flex-1 px-5 md:px-20 py-12 md:py-16">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -68,7 +68,7 @@ export default function PrivacyPage() {
                 <h2 className="text-2xl font-serif italic mb-4">Contact</h2>
                 <p className="opacity-70 leading-relaxed">
                   For privacy-related inquiries, contact us at{" "}
-                  <a href="mailto:privacy@tarifeattar.com" className="text-theme-gold hover:underline">
+                  <a href="mailto:privacy@tarifeattar.com" className="text-theme-charcoal underline underline-offset-4">
                     privacy@tarifeattar.com
                   </a>
                 </p>

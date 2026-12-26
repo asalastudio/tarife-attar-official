@@ -27,7 +27,7 @@ export const LegacyName: React.FC<LegacyNameProps> = ({
     // Base styles matching the brand's design system
     const baseStyles = `
     font-mono 
-    text-theme-industrial 
+    text-current
     tracking-wider 
     uppercase
   `;

@@ -39,6 +39,7 @@ export function GiftClient({ products, placeholderImages }: Props) {
 
   return (
     <div className="collection gift min-h-screen bg-theme-alabaster text-theme-charcoal overflow-x-hidden">
+      <main id="main-content" tabIndex={-1}>
       <PageIntro
         label="Perfume oils"
         description="Try a few oils before choosing a full bottle, or share a set with someone else."
@@ -163,6 +164,7 @@ export function GiftClient({ products, placeholderImages }: Props) {
         </div>
       </section>
 
+      </main>
       <GlobalFooter theme="light" hideQuiz />
     </div>
   );

@@ -48,6 +48,7 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
 
   return (
     <div className="collection relic min-h-screen bg-theme-obsidian text-theme-alabaster overflow-x-hidden">
+      <main id="main-content" tabIndex={-1}>
       <PageIntro
         label="Rare materials"
         description="Explore attars, essential oils and resins by material."
@@ -70,11 +71,11 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
             >
               {/* Category Header - Compact inline layout */}
               <div className="flex flex-row items-baseline justify-between gap-4 border-b border-white/10 pb-2 md:pb-4 min-w-0">
-                <div className="flex items-baseline gap-4 min-w-0 flex-1">
+                <div className="flex flex-col xl:flex-row items-baseline gap-1 xl:gap-4 min-w-0 flex-1">
                   <h2 className="text-xl md:text-3xl font-serif tracking-tighter leading-tight break-words flex-shrink-0">
                     {category.name}
                   </h2>
-                  <p className="hidden md:block font-serif text-base opacity-60 leading-relaxed truncate">
+                  <p className="hidden md:block font-serif text-base opacity-80 leading-relaxed">
                     {category.description}
                   </p>
                 </div>
@@ -193,6 +194,7 @@ export function RelicClient({ categories, totalCount, placeholderImages }: Props
         </div>
       </section>
 
+      </main>
       <GlobalFooter theme="dark" hideQuiz />
     </div>
   );

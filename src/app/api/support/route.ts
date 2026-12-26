@@ -8,8 +8,7 @@ import { createTicket, type TicketChannel, type TranscriptLine } from "@/lib/sup
  * in the Studio under Customer Service. Used by the /support form and by the
  * concierge's "leave a message for the team" handoff.
  *
- * If Sanity cannot be written to, the request is logged in full to the server
- * log so nothing is lost, and the customer still receives a reference.
+ * Confirm receipt only after the write. Both callers keep drafts on failure.
  */
 
 export const runtime = "nodejs";
@@ -39,6 +38,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" ||
+      [body.name, body.email, body.message, body.orderNumber, body.platform, body.subject, body.inquiryType,
+       body.sourceUrl, body.attachmentName, body.attachmentData].some(v => v != null && typeof v !== "string")) {
+    return NextResponse.json({ error: "Invalid form fields" }, { status: 400 });
+  }
   const name = (body.name || "").trim();
   const email = (body.email || "").trim();
   const message = (body.message || "").trim();
@@ -72,28 +76,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const ticket = await createTicket(input);
-    console.log("[Support] Ticket filed:", { ticketNumber: ticket.ticketNumber, channel, email });
     return NextResponse.json(
-      { success: true, ticketNumber: ticket.ticketNumber, stored: true },
+      { success: true, ticketNumber: ticket.ticketNumber, stored: true, attachmentSaved: ticket.attachmentSaved },
       { status: 201 },
     );
-  } catch (error) {
-    // Never lose a customer's message. Log everything and still answer.
-    console.error("[Support] Could not write ticket to Sanity:", error instanceof Error ? error.message : error);
-    console.log("[Support] FALLBACK, request logged in full:", {
-      at: new Date().toISOString(),
-      channel,
-      name,
-      email,
-      orderNumber: input.orderNumber || null,
-      platform: input.platform || null,
-      inquiryType: input.inquiryType || null,
-      message,
-      transcript: input.transcript || null,
-    });
+  } catch {
+    console.error("[Support] Ticket storage unavailable", { channel });
     return NextResponse.json(
-      { success: true, ticketNumber: null, stored: false },
-      { status: 202 },
+      { success: false, stored: false, error: "Please retry or email support@tarifeattar.com." },
+      { status: 503 },
     );
   }
 }

@@ -149,7 +149,7 @@ export default function CartPage() {
 
 
       {/* Content */}
-      <main className="service flex-1 min-h-[65svh] px-4 md:px-24 py-8 md:py-20">
+      <main id="main-content" tabIndex={-1} className="service flex-1 min-h-[65svh] px-4 md:px-24 py-8 md:py-20">
         <div className="max-w-[1200px] mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

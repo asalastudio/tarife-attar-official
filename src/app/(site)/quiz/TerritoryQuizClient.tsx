@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { scoreTerritory } from '@/lib/quiz/scoring';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
@@ -151,21 +151,20 @@ export function TerritoryQuizClient() {
   const [showIntro, setShowIntro] = useState(true);
   const [showNameCapture, setShowNameCapture] = useState(false);
 
+  const answered = useRef(-1);
   const handleAnswer = (territories: ('EMBER' | 'PETAL' | 'TIDAL' | 'TERRA')[]) => {
+    // An exiting question can still receive a second tap during its animation.
+    if (answered.current >= currentQuestion) return;
+    answered.current = currentQuestion;
     const completedAnswers = { ...answers, [currentQuestion]: territories };
     setAnswers(completedAnswers);
 
     if (currentQuestion < QUESTIONS.length - 1) {
-      setTimeout(() => {
-        setCurrentQuestion((prev) => prev + 1);
-      }, 300);
+      setCurrentQuestion(currentQuestion + 1);
     } else {
-      // Quiz complete
-      setTimeout(() => {
-        const result = TERRITORIES.find(t => t.id === scoreTerritory(completedAnswers))!;
-        setResultTerritory(result);
-        setShowResult(true);
-      }, 500);
+      const result = TERRITORIES.find(t => t.id === scoreTerritory(completedAnswers))!;
+      setResultTerritory(result);
+      setShowResult(true);
     }
   };
 
@@ -241,7 +240,7 @@ export function TerritoryQuizClient() {
       </div>
 
       {/* Content */}
-      <main className="pt-10 pb-20 min-h-[58svh] flex flex-col">
+      <main id="main-content" tabIndex={-1} className="pt-10 pb-20 min-h-[58svh] flex flex-col">
         <AnimatePresence mode="wait">
           {/* Intro Screen */}
           {showIntro && (
@@ -515,6 +514,8 @@ export function TerritoryQuizClient() {
                           <div className="relative">
                             <input
                               type="email"
+                              aria-label="Email address for your territory guide"
+                              autoComplete="email"
                               value={email}
                               onChange={(e) => setEmail(e.target.value)}
                               placeholder="your@email.com"
@@ -593,6 +594,7 @@ export function TerritoryQuizClient() {
                         setShowResult(false);
                         setShowIntro(true);
                         setShowNameCapture(false);
+                        answered.current = -1;
                         setCurrentQuestion(0);
                         setAnswers({});
                         setEmailSubmitted(false);

@@ -52,6 +52,8 @@ export default function SupportPage() {
   const router = useRouter();
   const [formData, setFormData] = useState<FormData>(INITIAL_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [readingFile, setReadingFile] = useState(false);
+  const [missingImage, setMissingImage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [ticketNumber, setTicketNumber] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -80,7 +82,7 @@ export default function SupportPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validate()) return;
+    if (readingFile || isSubmitting || !validate()) return;
 
     setIsSubmitting(true);
 
@@ -94,7 +96,9 @@ export default function SupportPage() {
       if (!response.ok) throw new Error("Submission failed");
 
       const result = await response.json().catch(() => ({}));
-      setTicketNumber(typeof result?.ticketNumber === "string" ? result.ticketNumber : null);
+      if (result?.stored !== true || !result?.ticketNumber) throw new Error("Ticket not confirmed");
+      setMissingImage(Boolean(formData.attachmentName) && !result.attachmentSaved);
+      setTicketNumber(result.ticketNumber);
       setIsSubmitted(true);
       setFormData(INITIAL_FORM);
     } catch {
@@ -120,15 +124,19 @@ export default function SupportPage() {
     if (!file) return;
 
     // Limit to 3MB (base64 string will become ~4MB payload)
-    if (file.size > 3 * 1024 * 1024) {
+    e.target.value = "";
+    if (!file.type.startsWith("image/") || file.size > 3 * 1024 * 1024) {
       setErrors((prev) => ({
         ...prev,
-        attachment: "Image must be under 3MB",
+        attachment: "Choose an image up to 3 MB.",
       }));
       return;
     }
 
     const reader = new FileReader();
+    setReadingFile(true);
+    reader.onloadend = () => setReadingFile(false);
+    reader.onerror = () => setErrors(prev => ({ ...prev, attachment: "Choose another image or send without an attachment." }));
     reader.onload = (event) => {
       setFormData((prev) => ({
         ...prev,
@@ -159,7 +167,7 @@ export default function SupportPage() {
 
 
       {/* Content */}
-      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16">
+      <main id="main-content" tabIndex={-1} className="service flex-1 px-5 md:px-20 py-12 md:py-16">
         <div className="max-w-2xl mx-auto">
           <AnimatePresence mode="wait">
             {isSubmitted ? (
@@ -196,7 +204,9 @@ export default function SupportPage() {
                   We typically respond within 24 hours.
                 </p>
                 <p className="text-sm font-mono opacity-60 font-semibold uppercase tracking-wider mb-8">
-                  Check your email for a confirmation
+                  {missingImage
+                    ? "Your message was saved without the image. Email the image to support@tarifeattar.com with your reference number."
+                    : "Keep your reference number for any follow-up."}
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button
@@ -240,6 +250,9 @@ export default function SupportPage() {
                       </label>
                       <input
                         id="support-name"
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? "support-name-error" : undefined}
                         type="text"
                         value={formData.name}
                         onChange={(e) => updateField("name", e.target.value)}
@@ -250,9 +263,11 @@ export default function SupportPage() {
                       />
                       {errors.name && (
                         <motion.p
+                          id="support-name-error"
+                          role="alert"
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-red-500 font-mono text-xs font-medium uppercase tracking-wider mt-2"
+                          className="text-red-800 font-mono text-xs font-medium uppercase tracking-wider mt-2"
                         >
                           {errors.name}
                         </motion.p>
@@ -264,6 +279,9 @@ export default function SupportPage() {
                       </label>
                       <input
                         id="support-email"
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "support-email-error" : undefined}
                         type="email"
                         value={formData.email}
                         onChange={(e) => updateField("email", e.target.value)}
@@ -274,9 +292,11 @@ export default function SupportPage() {
                       />
                       {errors.email && (
                         <motion.p
+                          id="support-email-error"
+                          role="alert"
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-red-500 font-mono text-xs font-medium uppercase tracking-wider mt-2"
+                          className="text-red-800 font-mono text-xs font-medium uppercase tracking-wider mt-2"
                         >
                           {errors.email}
                         </motion.p>
@@ -353,6 +373,9 @@ export default function SupportPage() {
                       </label>
                       <textarea
                         id="support-message"
+                        aria-required="true"
+                        aria-invalid={Boolean(errors.message)}
+                        aria-describedby={errors.message ? "support-message-error" : undefined}
                         value={formData.message}
                         onChange={(e) => updateField("message", e.target.value)}
                         placeholder="Tell us how we can help..."
@@ -363,9 +386,11 @@ export default function SupportPage() {
                       />
                       {errors.message && (
                         <motion.p
+                          id="support-message-error"
+                          role="alert"
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-red-500 font-mono text-xs font-medium uppercase tracking-wider mt-2"
+                          className="text-red-800 font-mono text-xs font-medium uppercase tracking-wider mt-2"
                         >
                           {errors.message}
                         </motion.p>
@@ -379,13 +404,14 @@ export default function SupportPage() {
                           <input
                             type="file"
                             id="support-attachment"
-                            accept="image/*,.pdf"
+                            accept="image/*"
+                            disabled={readingFile || isSubmitting}
                             onChange={handleFileChange}
-                            className="hidden"
+                            className="peer sr-only"
                           />
                           <label
                             htmlFor="support-attachment"
-                            className="inline-flex items-center gap-2 cursor-pointer font-mono text-xs font-semibold uppercase tracking-wider text-theme-industrial hover:text-theme-charcoal transition-colors p-2 -ml-2 rounded-sm"
+                            className="inline-flex items-center gap-2 cursor-pointer font-mono text-xs font-semibold uppercase tracking-wider text-theme-charcoal/80 peer-focus-visible:ring-2 peer-focus-visible:ring-theme-charcoal hover:text-theme-charcoal transition-colors p-2 -ml-2 rounded-sm"
                           >
                             <Paperclip weight="thin" className="w-4 h-4" />
                             Attach an image (Max 3MB)
@@ -409,10 +435,10 @@ export default function SupportPage() {
                       )}
                       
                       {errors.attachment && (
-                        <motion.p
+                        <motion.p role="alert"
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="text-red-500 font-mono text-xs font-medium uppercase tracking-wider mt-2"
+                          className="text-red-800 font-mono text-xs font-medium uppercase tracking-wider mt-2"
                         >
                           {errors.attachment}
                         </motion.p>
@@ -423,7 +449,7 @@ export default function SupportPage() {
                   {/* Submit */}
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || readingFile}
                     className="w-full flex items-center justify-center gap-3 py-4 bg-theme-charcoal text-theme-alabaster font-mono text-xs font-bold uppercase tracking-[0.3em] hover:bg-theme-charcoal/90 disabled:opacity-40 transition-all duration-500 rounded-sm"
                   >
                     {isSubmitting ? (

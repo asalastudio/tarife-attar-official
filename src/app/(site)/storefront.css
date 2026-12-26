@@ -230,3 +230,8 @@
   .place-details select { margin-top:1rem; }
   .place-name { font-size:1.25rem; }
 }
+
+#main-content {
+  scroll-margin-top: var(--site-header-h, 0px);
+}
+#main-content:focus { outline: none; }

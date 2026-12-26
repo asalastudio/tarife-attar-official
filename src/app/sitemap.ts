@@ -1,3 +1,4 @@
+import { storefront } from '@/lib/storefront-metadata';
 import type { MetadataRoute } from 'next';
 import { client } from '@/sanity/lib/client';
 import { groq } from 'next-sanity';
@@ -24,7 +25,7 @@ const sitemapFieldJournalQuery = groq`
 `;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://tarifeattar.com';
+  const baseUrl = storefront;
 
   const [products, journalEntries, fieldJournalEntries] = await Promise.all([
     client.fetch<{ slug: string; _updatedAt: string }[]>(sitemapProductsQuery),
@@ -33,52 +34,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/atlas`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/relic`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/consult`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/quiz`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/journal`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/field-journal`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-  ];
+    '/', '/atlas', '/relic', '/gift', '/consult', '/quiz', '/journal', '/field-journal',
+    '/archive', '/name-change', '/stockists', '/faq', '/support', '/privacy',
+  ].map(path => ({ url: new URL(path, baseUrl).href }));
 
+  // Retired handles still have CMS documents, but redirect to the collection.
+  const retired = new Set(['ancient', 'cairo', 'regatta', 'onyx', 'kalahari']);
   const productPages: MetadataRoute.Sitemap = (products || [])
-    .filter((p) => p.slug)
+    .filter((p) => p.slug && !retired.has(p.slug))
     .map((product) => ({
       url: `${baseUrl}/product/${product.slug}`,
       lastModified: new Date(product._updatedAt),

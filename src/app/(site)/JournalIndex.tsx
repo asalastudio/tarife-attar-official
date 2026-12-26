@@ -91,7 +91,7 @@ export function JournalIndex({ title, description, path, related, filterBy, filt
 
   return (
     <>
-      <main className="mx-auto max-w-[1440px] px-5 sm:px-12 lg:px-16 xl:px-20 pt-10 md:pt-16 pb-16 lg:pb-24 font-sans text-theme-charcoal">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] px-5 sm:px-12 lg:px-16 xl:px-20 pt-10 md:pt-16 pb-16 lg:pb-24 font-sans text-theme-charcoal">
         <header className="flex flex-col gap-3 pb-6 md:flex-row md:items-end md:justify-between md:pb-10">
           <div>
             <h1 className="page-title">{title}</h1>

@@ -28,10 +28,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://tarifeattar.com'),
+    metadataBase: new URL('https://www.tarifeattar.com'),
     title: {
-        default: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
-        template: '%s | Tarife Attar',
+        default: 'Artisanal Perfume Oils & Rare Attars | Tarifé Attär',
+        template: '%s | Tarifé Attär',
     },
     description: 'Artisanal perfume oils and rare attars. Alcohol-free, skin-safe, cruelty-free. 28 fragrances across four olfactory territories. Oud, musk, amber, rose, jasmine, and marine compositions in concentrated glass wand applicator oil format.',
     keywords: ['perfume oil', 'attar', 'oud perfume oil', 'niche fragrance', 'perfume oil applicator', 'alcohol free perfume', 'skin safe fragrance', 'cruelty free perfume oil', 'artisanal fragrance', 'musk perfume oil', 'amber perfume oil', 'rose perfume oil'],
@@ -41,14 +41,14 @@ export const metadata: Metadata = {
     openGraph: {
         type: 'website',
         locale: 'en_US',
-        url: 'https://tarifeattar.com',
+        url: 'https://www.tarifeattar.com',
         siteName: 'Tarife Attar',
-        title: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
+        title: 'Artisanal Perfume Oils & Rare Attars | Tarifé Attär',
         description: 'Artisanal perfume oils and rare attars. Alcohol-free, skin-safe, cruelty-free. 28 fragrances across four olfactory territories.',
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
+        title: 'Artisanal Perfume Oils & Rare Attars | Tarifé Attär',
         description: 'Artisanal perfume oils and rare attars. Alcohol-free, skin-safe, cruelty-free. 28 fragrances across four olfactory territories.',
     },
     robots: {
@@ -61,9 +61,6 @@ export const metadata: Metadata = {
             'max-image-preview': 'large',
             'max-snippet': -1,
         },
-    },
-    alternates: {
-        canonical: 'https://tarifeattar.com',
     },
 };
 
@@ -82,7 +79,7 @@ export default function RootLayout({
                             '@context': 'https://schema.org',
                             '@type': 'Organization',
                             name: 'Tarife Attar',
-                            url: 'https://tarifeattar.com',
+                            url: 'https://www.tarifeattar.com',
                             description: 'Artisanal perfume oils and rare attars. Alcohol-free, skin-safe, cruelty-free. 28 fragrances across four olfactory territories.',
                             foundingDate: '2018',
                             brand: {

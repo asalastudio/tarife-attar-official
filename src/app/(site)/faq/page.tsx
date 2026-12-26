@@ -149,58 +149,38 @@ const FAQ_SECTIONS: FAQSection[] = [
               name: "Ember",
               desc: "Warm · Resinous · Amber",
               notes: "oud, amber, musk, warmth",
-              pricing: "6ml $28 | 12ml $48",
-              color: "#D4854A",
             },
             {
               name: "Tidal",
               desc: "Fresh · Aquatic · Clean",
               notes: "marine, citrus, coastal",
-              pricing: "6ml $30 | 12ml $50",
-              color: "#5B8FA8",
             },
             {
               name: "Petal",
               desc: "Floral · Musky · Soft",
               notes: "florals, soft musks",
-              pricing: "6ml $30 | 12ml $50",
-              color: "#C4788A",
             },
             {
               name: "Terra",
               desc: "Woody · Earthy · Grounded",
               notes: "wood, leather, earth",
-              pricing: "6ml $33 | 12ml $55",
-              color: "#6B7F5E",
             },
           ].map((t) => (
-            <div
+            <a
               key={t.name}
-              className="relative bg-white border border-theme-charcoal/10 p-5 rounded-sm shadow-sm"
+              href={`/atlas?territory=${t.name.toLowerCase()}`}
+              className="group relative border-t border-theme-charcoal/20 py-4"
             >
-              <div
-                className="absolute left-0 top-0 bottom-0 w-1 rounded-l-sm"
-                style={{ backgroundColor: t.color }}
-              />
-              <h4
-                className="font-serif italic text-2xl mb-1"
-                style={{ color: t.color }}
-              >
-                {t.name}
-              </h4>
+              <span className="block font-serif text-2xl mb-1 group-hover:underline underline-offset-4">{t.name} →</span>
               <p className="font-mono text-xs font-semibold uppercase tracking-wider text-theme-charcoal/70 mb-2">
                 {t.desc}
               </p>
               <p className="text-base opacity-80 italic mb-3">{t.notes}</p>
-              <p className="font-mono text-xs font-medium uppercase tracking-wider text-theme-charcoal/80">
-                {t.pricing}
-              </p>
-            </div>
+            </a>
           ))}
         </div>
         <p className="text-base opacity-70 italic mt-6">
-          All fragrances are concentrated perfume oil, alcohol-free, with glass
-          wand applicator.
+          Select a family, then choose a fragrance to see current sizes, prices and availability.
         </p>
       </div>
     ),
@@ -212,16 +192,14 @@ const FAQ_SECTIONS: FAQSection[] = [
     content: (
       <div className="space-y-4">
         <p className="text-lg opacity-90 leading-relaxed">
-          Same oils, same formulations. We renamed each fragrance for the real
-          place that inspired it. Every scent you know and love is still here,
-          just with a name that tells the story of where it belongs on the
-          map.
+          Each Atlas name refers to the place that inspired the fragrance.
+          Search by the name on your bottle to find its current listing.
         </p>
         <a
           href="/name-change"
           className="inline-flex items-center gap-2 font-mono text-sm font-medium uppercase tracking-wider text-theme-gold hover:underline mt-2"
         >
-          View the complete reference table →
+          Find a renamed fragrance →
         </a>
       </div>
     ),
@@ -353,7 +331,7 @@ export default function FAQPage() {
 
 
       {/* Content */}
-      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16">
+      <main id="main-content" tabIndex={-1} className="service flex-1 px-5 md:px-20 py-12 md:py-16">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

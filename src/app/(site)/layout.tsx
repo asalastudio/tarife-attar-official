@@ -15,6 +15,9 @@ export default function SiteLayout({
     >
       <Providers>
         <ChatLayoutWrapper>
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-theme-alabaster focus:px-5 focus:py-3">
+            Skip to content
+          </a>
           <SiteHeader />
           {children}
         </ChatLayoutWrapper>

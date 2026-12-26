@@ -132,7 +132,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     openGraph: {
       title: `${product.title} ${noun} | Tarife Attar`,
       description: metaDescription,
-      url: `https://tarifeattar.com/product/${slug}`,
+      url: `https://www.tarifeattar.com/product/${slug}`,
       siteName: 'Tarife Attar',
       type: 'website',
       ...(shareImage ? { images: [shareImage] } : {}),
@@ -144,7 +144,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       ...(shareImage ? { images: [shareImage.url] } : {}),
     },
     alternates: {
-      canonical: `https://tarifeattar.com/product/${slug}`,
+      canonical: `https://www.tarifeattar.com/product/${slug}`,
     },
   };
 }
@@ -173,7 +173,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const notesStr = buildNotesString(product.notes);
   const kind = productKind(product.productFormat);
   const productName = `${product.title} ${kind.noun}`;
-  const productUrl = `https://tarifeattar.com/product/${slug}`;
+  const productUrl = `https://www.tarifeattar.com/product/${slug}`;
   const offers = await getOffersFor(product.shopifyProductId);
   const images = productImages(product, offers?.featuredImageUrl);
   // During a Shopify outage keep the product and photos, but omit unverified offers.

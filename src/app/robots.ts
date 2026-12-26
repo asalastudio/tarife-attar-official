@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/studio/', '/api/', '/_next/'],
+        disallow: ['/studio/', '/api/'],
       },
       {
         userAgent: 'GPTBot',
@@ -25,6 +25,6 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
       },
     ],
-    sitemap: 'https://tarifeattar.com/sitemap.xml',
+    sitemap: 'https://www.tarifeattar.com/sitemap.xml',
   };
 }
