@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, CaretDown, Package, Truck, ArrowCounterClockwise, MapTrifold, Question, Drop } from "@phosphor-icons/react";
+import { CaretDown, Package, Truck, ArrowCounterClockwise, MapTrifold, Question, Drop } from "@phosphor-icons/react";
 import { GlobalFooter } from "@/components/navigation";
 
 // ─── FAQ Data ───────────────────────────────────────────────────────────────
@@ -350,36 +350,22 @@ export default function FAQPage() {
 
   return (
     <div className="min-h-screen bg-theme-alabaster text-theme-charcoal flex flex-col">
-      {/* Header */}
-      <header className="px-6 md:px-24 py-6 border-b border-theme-charcoal/5">
-        <div className="max-w-[1800px] mx-auto flex items-center justify-between">
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-3 min-h-11 font-mono text-[10px] uppercase tracking-widest opacity-70 hover:opacity-100 transition-opacity"
-          >
-            <ArrowLeft weight="thin" className="w-4 h-4" />
-            Return
-          </button>
-          <span className="font-mono text-[10px] uppercase tracking-[0.6em] opacity-40">
-            Support
-          </span>
-        </div>
-      </header>
+
 
       {/* Content */}
-      <main className="flex-1 px-6 md:px-24 py-20">
+      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="mb-16"
+            className="mb-9"
           >
             <h1 className="text-4xl md:text-6xl font-serif italic tracking-tighter leading-[0.9] mb-4">
-              Frequently Asked
+              Frequently asked questions
             </h1>
             <p className="text-sm font-mono uppercase tracking-[0.3em] opacity-60">
-              Everything you need to know
+              Shipping, returns and care
             </p>
           </motion.div>
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, PaperPlaneRight, CheckCircle, Envelope, Paperclip, X } from "@phosphor-icons/react";
+import { PaperPlaneRight, CheckCircle, Envelope, Paperclip, X } from "@phosphor-icons/react";
 import { GlobalFooter } from "@/components/navigation";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -156,24 +156,10 @@ export default function SupportPage() {
 
   return (
     <div className="min-h-screen bg-theme-alabaster text-theme-charcoal flex flex-col">
-      {/* Header */}
-      <header className="px-6 md:px-24 py-6 border-b border-theme-charcoal/5">
-        <div className="max-w-[1800px] mx-auto flex items-center justify-between">
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-3 min-h-11 font-mono text-xs font-medium uppercase tracking-widest opacity-60 hover:opacity-100 transition-opacity"
-          >
-            <ArrowLeft weight="thin" className="w-5 h-5" />
-            Return
-          </button>
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.6em] opacity-60">
-            Support
-          </span>
-        </div>
-      </header>
+
 
       {/* Content */}
-      <main className="flex-1 px-6 md:px-24 py-20">
+      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16">
         <div className="max-w-2xl mx-auto">
           <AnimatePresence mode="wait">
             {isSubmitted ? (
@@ -236,12 +222,12 @@ export default function SupportPage() {
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.8 }}
               >
-                <div className="mb-16">
+                <div className="mb-9">
                   <h1 className="text-4xl md:text-6xl font-serif italic tracking-tighter leading-[0.9] mb-4">
-                    Get in Touch
+                    Contact us
                   </h1>
                   <p className="text-sm font-mono font-semibold uppercase tracking-[0.3em] opacity-60">
-                    We&apos;re here to help
+                    Orders and fragrance questions
                   </p>
                 </div>
 

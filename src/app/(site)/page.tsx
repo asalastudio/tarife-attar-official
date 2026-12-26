@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/client";
-import { featuredProductsQuery, heroBackgroundsQuery, HeroBackgroundsQueryResult, placeholderImagesQuery, PlaceholderImagesQueryResult, portsOfCallQuery, PortOfCall, giftProductsQuery } from "@/sanity/lib/queries";
+import { featuredProductsQuery, placeholderImagesQuery, PlaceholderImagesQueryResult, portsOfCallQuery, PortOfCall, giftProductsQuery } from "@/sanity/lib/queries";
 import { Product } from "@/types";
 import { availableFeaturedProducts } from "@/lib/shopify/featured-products";
 import { getFeaturedAvailability } from "@/lib/shopify/client";
@@ -10,10 +10,10 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
-  description: 'Navigate by instinct, not itinerary. 28 artisanal perfume oils across four olfactory territories: Ember, Tidal, Petal, Terra. Concentrated, alcohol-free, skin-safe glass wand applicator fragrances.',
+  description: 'Explore 28 perfume oils in the Atlas, browse rare attars in the Relic collection, or find a fragrance by its notes.',
   openGraph: {
     title: 'Tarife Attar: Artisanal Perfume Oils & Rare Attars',
-    description: 'Navigate by instinct, not itinerary. 28 artisanal perfume oils across four olfactory territories.',
+    description: 'Explore the Atlas collection of perfume oils and the Relic collection of rare attars.',
     url: 'https://tarifeattar.com',
   },
   alternates: {
@@ -21,29 +21,9 @@ export const metadata: Metadata = {
   },
 };
 
-/**
- * The hero is the largest paint on every device, so it renders as soon as its
- * own query returns. The collection queries and the Shopify availability check
- * stream in below it instead of holding the hero (and its image preload) back.
- */
-export default async function Home() {
-  // Cached briefly so the hero (and its image preload) ships in the first bytes
-  // rather than after a Sanity round trip. Hero edits appear within a minute, or
-  // at once if the Sanity webhook filter includes heroBackgrounds (the route's
-  // default branch revalidates every page).
-  const heroBackgrounds = await sanityFetch<HeroBackgroundsQueryResult>({
-    query: heroBackgroundsQuery,
-    tags: ['hero-backgrounds'],
-    revalidate: 60,
-  });
-
-  // Debug logging in development
-  if (process.env.NODE_ENV === 'development') {
-    console.log('[Home Page] Hero Backgrounds fetched:', heroBackgrounds);
-  }
-
+export default function Home() {
   return (
-    <HomeClient heroBackgrounds={heroBackgrounds}>
+    <HomeClient>
       <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
         <HomeCollection />
       </Suspense>

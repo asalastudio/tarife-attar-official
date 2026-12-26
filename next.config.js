@@ -67,6 +67,7 @@ const nextConfig = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://cdn.shopify.com https://www.googletagmanager.com https://connect.facebook.net https://js.sentry.io https://unpkg.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+              "media-src 'self' https://cdn.sanity.io/files/8h5l91ut/production/",
               "img-src 'self' data: https: blob:",
               "font-src 'self' data: https://fonts.gstatic.com",
               // GA4 now collects on analytics.google.com, www.google.com and

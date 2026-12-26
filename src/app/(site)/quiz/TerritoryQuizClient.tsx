@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { scoreTerritory } from '@/lib/quiz/scoring';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Compass, MapPin, Sparkle } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, MapPin } from "@phosphor-icons/react";
 import { GlobalFooter } from '@/components/navigation';
 
 /**
@@ -81,7 +81,7 @@ interface Question {
 const QUESTIONS: Question[] = [
   {
     id: 1,
-    question: "When you close your eyes and imagine peace, where do you find yourself?",
+    question: "Where would you spend a quiet hour?",
     subtext: "Let your mind wander freely.",
     options: [
       { text: "A candlelit room with incense smoke curling toward the ceiling", territories: ['EMBER'] },
@@ -95,10 +95,10 @@ const QUESTIONS: Question[] = [
     question: "What draws you to a scent?",
     subtext: "First instinct, don't overthink.",
     options: [
-      { text: "Warmth: like being wrapped in something comforting", territories: ['EMBER'] },
-      { text: "Life: the vibrancy of something fresh and alive", territories: ['PETAL'] },
-      { text: "Clarity: clean, bright, almost transparent", territories: ['TIDAL'] },
-      { text: "Depth: layers that reveal themselves slowly", territories: ['TERRA'] },
+      { text: "Warmth and a little sweetness", territories: ['EMBER'] },
+      { text: "Fresh flowers and green leaves", territories: ['PETAL'] },
+      { text: "Something light and clean", territories: ['TIDAL'] },
+      { text: "Deep, earthy notes", territories: ['TERRA'] },
     ],
   },
   {
@@ -106,7 +106,7 @@ const QUESTIONS: Question[] = [
     question: "Your ideal evening involves...",
     subtext: "Choose the atmosphere, not the activity.",
     options: [
-      { text: "Intimate conversation over spiced tea or mulled wine", territories: ['EMBER'] },
+      { text: "Spiced tea with friends", territories: ['EMBER'] },
       { text: "Dinner al fresco surrounded by blooming jasmine", territories: ['PETAL'] },
       { text: "Sunset by the water, barefoot and unburdened", territories: ['TIDAL'] },
       { text: "A quiet cabin, wood fire crackling, rain outside", territories: ['TERRA'] },
@@ -114,7 +114,7 @@ const QUESTIONS: Question[] = [
   },
   {
     id: 4,
-    question: "Which texture speaks to you?",
+    question: "Which texture do you like best?",
     subtext: "Feel it in your imagination.",
     options: [
       { text: "Velvet: rich, warm, enveloping", territories: ['EMBER'] },
@@ -210,9 +210,9 @@ export function TerritoryQuizClient() {
   const currentQ = QUESTIONS[currentQuestion];
 
   return (
-    <div className="min-h-screen bg-theme-alabaster">
+    <div className="quiz min-h-screen bg-theme-alabaster">
       {/* Section bar, in flow under the site header (it was fixed and covered it) */}
-      <div className="border-b border-theme-charcoal/5">
+      <div className={showIntro ? "hidden" : "border-b border-theme-charcoal/5"}>
         <div className="max-w-4xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
           <button
             onClick={() => router.push('/')}
@@ -222,7 +222,7 @@ export function TerritoryQuizClient() {
             <span className="sr-only sm:not-sr-only">Back to Site</span>
           </button>
           
-          {!showIntro && !showResult && (
+          {!showIntro && !showNameCapture && !showResult && (
             <div className="flex items-center gap-3">
               <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-theme-charcoal/50">
                 {currentQuestion + 1} of {QUESTIONS.length}
@@ -241,7 +241,7 @@ export function TerritoryQuizClient() {
       </div>
 
       {/* Content */}
-      <main className="pt-2 pb-20 min-h-screen flex flex-col">
+      <main className="pt-10 pb-20 min-h-[58svh] flex flex-col">
         <AnimatePresence mode="wait">
           {/* Intro Screen */}
           {showIntro && (
@@ -253,22 +253,13 @@ export function TerritoryQuizClient() {
               className="flex-1 flex items-center justify-center px-4"
             >
               <div className="max-w-xl text-center">
-                <motion.div
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ delay: 0.2, duration: 0.6 }}
-                  className="w-20 h-20 mx-auto mb-8 rounded-full bg-theme-charcoal/5 flex items-center justify-center"
-                >
-                  <Compass weight="thin" className="w-10 h-10 text-theme-gold" strokeWidth={1} />
-                </motion.div>
-
                 <motion.span
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                   className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold block mb-4"
                 >
-                  The Territory Quiz
+                  Fragrance finder
                 </motion.span>
 
                 <motion.h1
@@ -277,7 +268,7 @@ export function TerritoryQuizClient() {
                   transition={{ delay: 0.4 }}
                   className="text-4xl md:text-5xl font-serif tracking-tighter leading-tight mb-6"
                 >
-                  Discover Your<br />Territory
+                  Which oils should<br />you <em>try first?</em>
                 </motion.h1>
 
                 <motion.p
@@ -286,8 +277,7 @@ export function TerritoryQuizClient() {
                   transition={{ delay: 0.5 }}
                   className="font-serif text-lg md:text-xl text-theme-charcoal/70 mb-4"
                 >
-                  Four territories. Four olfactory worlds.<br />
-                  Which one speaks to your soul?
+                  Pick the places and notes you like. We’ll suggest a fragrance family to explore.
                 </motion.p>
 
                 <motion.p
@@ -309,9 +299,9 @@ export function TerritoryQuizClient() {
                   }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 rounded-full font-mono text-sm uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors"
+                  className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 font-mono text-sm uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors"
                 >
-                  Begin Your Journey
+                  Start the quiz
                   <ArrowRight weight="thin" className="w-4 h-4" />
                 </motion.button>
               </div>
@@ -334,7 +324,7 @@ export function TerritoryQuizClient() {
                   transition={{ delay: 0.2 }}
                   className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold block mb-4"
                 >
-                  Before We Begin
+                  Optional
                 </motion.span>
 
                 <motion.h2
@@ -352,7 +342,7 @@ export function TerritoryQuizClient() {
                   transition={{ delay: 0.4 }}
                   className="font-serif text-theme-charcoal/60 mb-8"
                 >
-                  So we can personalize your journey.
+                  We’ll use your name in the results.
                 </motion.p>
 
                 <motion.form
@@ -361,9 +351,7 @@ export function TerritoryQuizClient() {
                   transition={{ delay: 0.5 }}
                   onSubmit={(e) => {
                     e.preventDefault();
-                    if (firstName.trim()) {
-                      setShowNameCapture(false);
-                    }
+                    setShowNameCapture(false);
                   }}
                   className="space-y-6"
                 >
@@ -371,7 +359,7 @@ export function TerritoryQuizClient() {
                     type="text"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Your first name"
+                    aria-label="First name" placeholder="Your first name"
                     autoFocus
                     className="w-full px-6 py-4 text-center text-xl font-serif border-b-2 border-theme-charcoal/20 bg-transparent focus:outline-none focus:border-theme-gold transition-colors placeholder:text-theme-charcoal/30"
                     style={{ fontSize: '20px' }}
@@ -379,10 +367,10 @@ export function TerritoryQuizClient() {
 
                   <button
                     type="submit"
-                    disabled={!firstName.trim()}
-                    className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 rounded-full font-mono text-sm uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+
+                    className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 font-mono text-sm uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                   >
-                    Continue
+                    {firstName.trim() ? "Continue" : "Skip"}
                     <ArrowRight weight="thin" className="w-4 h-4" />
                   </button>
                 </motion.form>
@@ -465,7 +453,7 @@ export function TerritoryQuizClient() {
                     transition={{ delay: 0.4 }}
                     className="font-mono text-[11px] uppercase tracking-[0.4em] text-white/70 block mb-3"
                   >
-                    {firstName ? `${firstName}, you're` : 'Your Territory'}
+                    {firstName ? `${firstName}, your match is` : 'Your match'}
                   </motion.span>
 
                   <motion.h1
@@ -474,7 +462,7 @@ export function TerritoryQuizClient() {
                     transition={{ delay: 0.5 }}
                     className="text-5xl md:text-7xl font-serif tracking-tighter mb-4"
                   >
-                    {firstName ? `${resultTerritory.id === 'EMBER' ? 'An' : 'A'} ${resultTerritory.name} Soul` : resultTerritory.name}
+                    {resultTerritory.name}
                   </motion.h1>
 
                   <motion.p
@@ -510,7 +498,7 @@ export function TerritoryQuizClient() {
                     {!emailSubmitted ? (
                       <>
                         <div className="flex items-center justify-center gap-2 mb-4">
-                          <Sparkle weight="thin" className="w-5 h-5 text-theme-gold" />
+
                           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-theme-gold">
                             Save Your Profile
                           </span>

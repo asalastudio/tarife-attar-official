@@ -59,17 +59,19 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
   const hoverClass = isDark ? 'hover:opacity-100' : 'hover:opacity-100';
 
   const navigationLinks = [
-    { label: 'Threshold', href: '/' },
+    { label: 'Home', href: '/' },
     { label: 'Atlas Collection', href: '/atlas' },
-    { label: 'Relic Vault', href: '/relic' },
+    { label: 'The Relic', href: '/relic' },
     { label: 'Gift Sets', href: '/gift' },
-    ...(!hideQuiz ? [{ label: 'Territory Quiz', href: '/quiz' }] : []),
+    ...(!hideQuiz ? [{ label: 'Fragrance quiz', href: '/quiz' }] : []),
   ];
 
   const utilityLinks = [
     { label: 'Journal', href: '/journal' },
     { label: 'Archive', href: '/archive' },
     { label: 'Stockists', href: '/stockists' },
+    { label: 'Shipping & returns', href: '/faq' },
+    { label: 'Contact us', href: '/support' },
     { label: 'Privacy', href: '/privacy' },
   ];
 
@@ -88,8 +90,8 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
               className="flex flex-col"
             >
               <h2
-                className="text-2xl sm:text-3xl md:text-4xl tracking-[0.3em] md:tracking-[0.4em] uppercase font-semibold leading-none mb-2"
-                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+                className="text-2xl sm:text-3xl md:text-4xl tracking-[0.18em] md:tracking-[0.22em] uppercase font-semibold leading-none mb-2"
+                style={{ fontFamily: "var(--house-display), Georgia, serif" }}
               >
                 TARIFÉ ATTÄR
               </h2>
@@ -105,7 +107,7 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
               transition={{ duration: 0.6, delay: 0.1 }}
               className="font-serif text-base sm:text-lg md:text-xl opacity-70 leading-relaxed max-w-sm"
             >
-              Clean, skin-safe perfume oils for those who travel by scent.
+              Perfume oils, rare attars and gift sets.
             </motion.p>
             
             {/* Quiz CTA - Only for Atlas pages */}
@@ -183,11 +185,11 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
             className="lg:col-span-4 space-y-6 md:space-y-8 w-full"
           >
             <h3 className="font-mono text-[9px] md:text-[10px] uppercase tracking-[0.4em] opacity-70">
-              Stay Connected
+              Letters from Tarifé Attär
             </h3>
             <div className="space-y-6">
               <p className="font-serif text-base opacity-70">
-                New territories, limited releases, and scent journeys, delivered to your inbox.
+                Occasional emails about new oils and restocks.
               </p>
               
               {isSubscribed ? (
@@ -238,41 +240,9 @@ export const GlobalFooter: React.FC<Props> = ({ theme = 'dark', hideQuiz = false
           </motion.div>
         </div>
 
-        {/* Technical Metadata Bar */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className={`mt-16 md:mt-32 pt-12 border-t ${borderClass} flex flex-col md:flex-row justify-between items-center gap-8 md:gap-10`}
-        >
-          {/* GPS & Technical Data */}
-          <div className="flex flex-wrap justify-center md:justify-start gap-x-6 md:gap-x-8 gap-y-3 font-mono text-[8px] uppercase tracking-[0.2em] md:tracking-[0.3em] opacity-70 text-center">
-            <span>Lat: 31.7917° N</span>
-            <span>Lon: 7.0926° W</span>
-            <span>Batch: ARCH_04_2025</span>
-            <span className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Status: Verified
-            </span>
-          </div>
-          
-          {/* Copyright */}
-          <div className="font-mono text-[8px] uppercase tracking-[0.2em] md:tracking-[0.3em] opacity-70 text-center">
-            © {new Date().getFullYear()} Tarife Attär: All Specimens Verified Archival Grade
-          </div>
-        </motion.div>
-
-        {/* Decorative Element */}
-        <div className="mt-12 flex justify-center">
-          <svg 
-            viewBox="0 0 100 20" 
-            className="w-24 h-5 opacity-10"
-            fill="currentColor"
-          >
-            <path d="M0 10 L40 10 M60 10 L100 10" stroke="currentColor" strokeWidth="0.5" fill="none" />
-            <circle cx="50" cy="10" r="3" />
-          </svg>
+        <div className={`mt-12 pt-6 border-t ${borderClass} flex flex-wrap items-center justify-between gap-5 font-sans text-sm`}>
+          <span>© {new Date().getFullYear()} Tarifé Attär</span>
+          <Link href="/name-change" className="underline underline-offset-4">Find a renamed fragrance</Link>
         </div>
       </div>
     </footer>

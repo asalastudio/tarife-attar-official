@@ -59,11 +59,14 @@ test('accepts Shopify product ids as gids, numeric strings or numbers only', () 
   assert.equal(toShopifyProductGid(undefined), null);
 });
 
-test('product page builds offers from Shopify and keeps a fallback when it is down', async () => {
+test('product page builds offers from Shopify and retains product metadata without unverified offers when it is down', async () => {
   const page = await readFile('src/app/(site)/product/[slug]/page.tsx', 'utf8');
   assert.match(page, /getProductOffers/);
   assert.match(page, /buildOffers\(offers\.variants/);
-  assert.match(page, /fallbackOffers\(product/);
+  assert.match(page, /'@type': 'Product'/);
+  assert.match(page, /const schemaOffers = offers\?\.variants\.length[\s\S]*?: \[\];/);
+  assert.match(page, /schemaOffers\.length \? \{ offers: schemaOffers \} : \{\}/);
+  assert.doesNotMatch(page, /fallbackOffers|territoryPricing|product\.inStock/);
   // og:type=product cannot be emitted as property= in <head> on Next 14, so the
   // page uses og:type=website plus a share image, and no name= OG tags.
   assert.match(page, /type: 'website'/);

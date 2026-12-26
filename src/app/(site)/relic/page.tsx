@@ -1,3 +1,5 @@
+import { collectionAvailability } from "@/lib/shopify/featured-products";
+import { getFeaturedAvailability } from "@/lib/shopify/client";
 import { sanityFetch } from "@/sanity/lib/client";
 import { relicProductsQuery, placeholderImagesQuery, PlaceholderImagesQueryResult } from "@/sanity/lib/queries";
 import { RelicClient } from "./RelicClient";
@@ -22,13 +24,13 @@ const RELIC_CATEGORIES = [
   {
     id: "pure-oud",
     name: "Pure Oud",
-    description: "Single-origin agarwood oils. Aged. Verified. Uncut.",
+    description: "Oils distilled from agarwood.",
     productFormat: "Pure Oud", // Must match schema exactly
   },
   {
     id: "pure-distillates",
     name: "Pure Distillates",
-    description: "Single-material essential oils. Distilled. Uncut.",
+    description: "Essential oils from a single material.",
     productFormat: "Pure Distillate", // Must match schema exactly
   },
   {
@@ -58,7 +60,7 @@ interface RelicProduct {
 
 export default async function RelicPage() {
   // Fetch all Relic products and placeholder images
-  const [products, placeholderImages] = await Promise.all([
+  const [candidates, placeholderImages] = await Promise.all([
     sanityFetch<RelicProduct[]>({
       query: relicProductsQuery,
       tags: ["relic-products"],
@@ -70,6 +72,7 @@ export default async function RelicPage() {
       revalidate: 0,
     })
   ]);
+  const products = await collectionAvailability(candidates, getFeaturedAvailability);
 
   // Debug: Log products to help troubleshoot
   if (process.env.NODE_ENV === 'development') {
@@ -96,8 +99,8 @@ export default async function RelicPage() {
   if (productsWithoutCategory.length > 0) {
     categories.push({
       id: "other",
-      name: "Other Specimens",
-      description: "Additional collector-grade materials.",
+      name: "Other materials",
+      description: "More from the Relic collection.",
       productFormat: "Other",
       count: productsWithoutCategory.length,
       products: productsWithoutCategory,

@@ -26,17 +26,17 @@ import { useModalFocus } from "@/Hooks/useModalFocus";
  */
 
 const ANNOUNCEMENT = {
-  text: "Find your territory in five questions.",
+  text: "Find a fragrance in five questions.",
   href: "/quiz",
 };
 
 // The four territories of the Atlas. The Atlas page reads ?territory= and
 // opens on that tab, so these are true deep links, not anchors.
-const TERRITORIES: Array<{ id: string; name: string; tagline: string; price: string }> = [
-  { id: "ember", name: "Ember", tagline: "Spice. Warmth. The intimacy of ancient routes.", price: "$28 / $48" },
-  { id: "tidal", name: "Tidal", tagline: "Salt. Mist. The pull of open water.", price: "$30 / $50" },
-  { id: "petal", name: "Petal", tagline: "Bloom. Herb. The exhale of living gardens.", price: "$30 / $50" },
-  { id: "terra", name: "Terra", tagline: "Wood. Oud. The gravity of deep forests.", price: "$33 / $55" },
+const TERRITORIES: Array<{ id: string; name: string; tagline: string }> = [
+  { id: "ember", name: "Ember", tagline: "Warm amber, spice and gourmand notes." },
+  { id: "tidal", name: "Tidal", tagline: "Sea salt and fresh marine notes." },
+  { id: "petal", name: "Petal", tagline: "Flowers, herbs and green leaves." },
+  { id: "terra", name: "Terra", tagline: "Oud, dry woods and earth." },
 ];
 
 type MenuKey = "atlas" | "relic" | "gift" | "journal";
@@ -68,20 +68,19 @@ const MENUS: Record<
   }
 > = {
   atlas: {
-    eyebrow: "Four territories \u00b7 Twenty-eight waypoints",
+    eyebrow: "Four territories \u00b7 Perfume oils",
     title: "The Atlas",
-    intro: "Clean, alcohol-free perfume oils, each one a place. Choose a territory by the feeling you want to carry.",
+    intro: "Browse perfume oils by the notes you enjoy.",
     all: { label: "View the full Atlas", href: "/atlas" },
     links: TERRITORIES.map((t) => ({
       label: t.name,
       href: `/atlas?territory=${t.id}`,
       note: t.tagline,
-      meta: `3 ml $23 \u00b7 6 ml / 12 ml ${t.price}`,
     })),
     feature: {
       eyebrow: "Find your territory",
-      title: "Five questions. A place to begin.",
-      body: "Explore the Atlas by the notes and places you are drawn to. Product pages show current sizes and availability.",
+      title: "Which notes do you like?",
+      body: "Answer five questions to find a fragrance family to try first.",
       cta: "Take the quiz",
       href: "/quiz",
     },
@@ -89,35 +88,34 @@ const MENUS: Record<
   relic: {
     eyebrow: "Rare materials \u00b7 Small lots",
     title: "The Relic",
-    intro: "Pure oud oils, aged resins and vintage attars, kept as specimens rather than blends.",
+    intro: "Explore oud oils, aged resins and vintage attars.",
     all: { label: "View the Relic", href: "/relic" },
     links: [
-      { label: "Pure Oud", href: "/relic#pure-oud", note: "Single-origin agarwood oils. Aged. Verified. Uncut." },
-      { label: "Aged Resins", href: "/relic#aged-resins", note: "Fossilized amber, vintage frankincense and temple-grade myrrh." },
+      { label: "Pure Distillates", href: "/relic#pure-distillates", note: "Single-material oils." },
       { label: "Rare Attars", href: "/relic#rare-attars", note: "Traditional hydro-distillations from master perfumers." },
     ],
     feature: {
       eyebrow: "Collector's note",
       title: "Quantities are finite",
-      body: "When a lot is gone it is gone. The Relic is restocked only when the material is right.",
-      cta: "See what remains",
+      body: "Check each product for current availability and size.",
+      cta: "Browse the collection",
       href: "/relic",
     },
   },
   gift: {
-    eyebrow: "For someone who travels by scent",
+    eyebrow: "Travel sizes",
     title: "Gift Sets",
-    intro: "Curated sets and small formats for giving, when you know the person better than their perfume.",
+    intro: "Choose a set of smaller sizes to give or try at home.",
     all: { label: "View all gifts", href: "/gift" },
     links: [
-      { label: "The Traveler Set", href: "/gift", note: "A curated set of Atlas waypoints, ready to give." },
-      { label: "Three in 3 ml", href: "/atlas", note: "Explore travel sizes and check current availability." },
-      { label: "From the Relic", href: "/relic", note: "A rare oil or resin for the collector who has everything." },
+      { label: "The Traveler Set", href: "/gift", note: "Several perfume oils in one set." },
+      { label: "Travel sizes", href: "/atlas", note: "Explore travel sizes and check current availability." },
+      { label: "From the Relic", href: "/relic", note: "Browse rare oils and resins." },
     ],
     feature: {
       eyebrow: "Not sure what they wear?",
-      title: "Find their waypoint",
-      body: "A few questions about how they live point to the territory that suits them.",
+      title: "Choose a gift",
+      body: "Take the quiz with their favorite scents in mind.",
       cta: "Start the quiz",
       href: "/quiz",
     },
@@ -135,8 +133,8 @@ const MENUS: Record<
     ],
     feature: {
       eyebrow: "The Field Journal",
-      title: "Log your waypoints",
-      body: "Keep a record of what you wore, where, and how it wore on skin.",
+      title: "Notes from the field",
+      body: "Read about the ingredients and places behind the oils.",
       cta: "Open the Field Journal",
       href: "/field-journal",
     },
@@ -144,7 +142,7 @@ const MENUS: Record<
 };
 
 const DRAWER_EXTRAS: Array<{ label: string; href: string }> = [
-  { label: "Find Your Waypoint", href: "/quiz" },
+  { label: "Find a fragrance", href: "/quiz" },
   { label: "Field Journal", href: "/field-journal" },
   { label: "FAQ", href: "/faq" },
   { label: "Support", href: "/support" },
@@ -233,7 +231,7 @@ export function SiteHeader() {
     `font-mono text-[10px] uppercase tracking-[0.22em] transition-colors duration-300 py-3 ${
       isActive(href)
         ? "text-theme-charcoal"
-        : "text-theme-charcoal/55 hover:text-theme-charcoal"
+        : "text-theme-charcoal/75 hover:text-theme-charcoal"
     }`;
 
   return (
@@ -276,21 +274,21 @@ export function SiteHeader() {
               </button>
               <Link
                 href="/quiz"
-                className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.22em] text-theme-charcoal/55 hover:text-theme-charcoal transition-colors duration-300"
+                className="hidden md:inline font-mono text-[10px] uppercase tracking-[0.22em] text-theme-charcoal/75 hover:text-theme-charcoal transition-colors duration-300"
               >
-                Find Your Waypoint
+                Find a fragrance
               </Link>
             </div>
 
             {/* Centre: wordmark */}
             <Link href="/" className="flex flex-col items-center justify-center min-h-11 group px-4" aria-label="Tarifé Attär, home">
               <span
-                className="text-[20px] md:text-[26px] tracking-[0.38em] md:tracking-[0.42em] uppercase font-semibold text-theme-charcoal leading-none whitespace-nowrap"
-                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+                className="text-[clamp(15px,5vw,20px)] md:text-[27px] tracking-[0.22em] md:tracking-[0.31em] uppercase font-semibold text-theme-charcoal leading-none whitespace-nowrap"
+                style={{ fontFamily: "var(--house-display), Georgia, serif" }}
               >
                 TARIF&Eacute; ATT&Auml;R
               </span>
-              <span className="hidden md:block font-mono text-[8px] tracking-[0.3em] uppercase text-theme-charcoal/45 mt-1.5 group-hover:text-theme-gold transition-colors duration-300">
+              <span className="hidden md:block font-mono text-[8px] tracking-[0.3em] uppercase text-theme-charcoal/70 mt-1.5 group-hover:text-theme-gold transition-colors duration-300">
                 Modern Apothecary
               </span>
             </Link>
@@ -300,7 +298,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={openChat}
-                className="hidden md:inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-theme-charcoal/55 hover:text-theme-charcoal transition-colors duration-300"
+                className="hidden md:inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-theme-charcoal/75 hover:text-theme-charcoal transition-colors duration-300"
                 aria-label="Open the concierge"
               >
                 <ChatCircle weight="light" className="w-4 h-4" />
@@ -429,7 +427,7 @@ export function SiteHeader() {
               aria-label="Menu"
             >
               <div className="flex items-center justify-between h-16 px-5 border-b border-theme-charcoal/10">
-                <span className="text-base tracking-[0.38em] uppercase font-semibold" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>TARIF&Eacute; ATT&Auml;R</span>
+                <span className="text-base tracking-[0.22em] uppercase font-semibold" style={{ fontFamily: "var(--house-display), Georgia, serif" }}>TARIF&Eacute; ATT&Auml;R</span>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
@@ -459,7 +457,7 @@ export function SiteHeader() {
                                 className="flex items-center justify-between gap-2 min-h-11 font-mono text-[10px] uppercase tracking-[0.16em] text-theme-charcoal/75 hover:text-theme-charcoal"
                               >
                                 <span>{t.name}</span>
-                                <span className="text-theme-charcoal/60 normal-case tracking-normal">{t.price}</span>
+                                <span className="text-theme-charcoal/75 normal-case tracking-normal text-right text-xs">{t.tagline}</span>
                               </Link>
                             </li>
                           ))}
@@ -512,7 +510,7 @@ function MegaPanel({ menu }: { menu: (typeof MENUS)[MenuKey] }) {
     <div className="max-w-[1800px] mx-auto px-8 lg:px-12 py-10 min-h-[360px] grid grid-cols-12 gap-8 lg:gap-12">
       {/* Introduction */}
       <div className="col-span-3 flex flex-col">
-        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-theme-charcoal/45">
+        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-theme-charcoal/70">
           {menu.eyebrow}
         </span>
         <span className="mt-4 font-serif italic text-[34px] leading-none text-theme-charcoal">{menu.title}</span>
@@ -538,7 +536,7 @@ function MegaPanel({ menu }: { menu: (typeof MENUS)[MenuKey] }) {
                 <span className="block font-serif italic text-[22px] leading-tight text-theme-charcoal group-hover/l:text-theme-gold transition-colors duration-300">
                   {l.label}
                 </span>
-                <span className="mt-1.5 block font-serif text-[13px] leading-snug text-theme-charcoal/55">{l.note}</span>
+                <span className="mt-1.5 block font-serif text-[13px] leading-snug text-theme-charcoal/75">{l.note}</span>
                 {l.meta && (
                   <span className="mt-2.5 block font-mono text-[9px] uppercase tracking-[0.22em] text-theme-charcoal/40">
                     {l.meta}

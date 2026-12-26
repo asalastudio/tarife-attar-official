@@ -19,8 +19,10 @@ export default {
         },
       },
       fontFamily: {
-        serif: ["var(--font-eb-garamond)", "Georgia", "serif"],
-        mono: ["var(--font-jetbrains-mono)", "monospace"],
+        serif: ["var(--house-display)", "Georgia", "serif"],
+        sans: ["var(--house-ui)", "Arial", "sans-serif"],
+        // Existing utility labels use this class throughout the storefront.
+        mono: ["var(--house-ui)", "Arial", "sans-serif"],
       },
       transitionTimingFunction: {
         'liquid': 'cubic-bezier(0.85, 0, 0.15, 1)', // Thick oil movement - heavy, deliberate, smooth

@@ -1,84 +1,116 @@
 "use client";
 
-import { useState, useCallback, useEffect, type ReactNode } from "react";
-import { useIntro, hasSeenIntro, markIntroSeen } from "@/context/IntroContext";
-import { useRouter } from "next/navigation";
-import { AnimatePresence } from "framer-motion";
-import { SplitEntry } from "@/components/home";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GlobalFooter } from "@/components/navigation";
-import { EntryLoader } from "@/components/intro";
-import { HeroBackgroundsQueryResult } from "@/sanity/lib/queries";
+import styles from "./road.module.css";
 
-interface HomeClientProps {
-    heroBackgrounds?: HeroBackgroundsQueryResult;
-    /** Below-the-fold sections, streamed separately so they never hold up the hero */
-    children?: ReactNode;
-}
+export function HomeClient({ children }: { children?: ReactNode }) {
+  const film = useRef<HTMLVideoElement>(null);
+  const pausedByVisitor = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-export function HomeClient({ heroBackgrounds, children }: HomeClientProps) {
-    const router = useRouter();
-    const [showLoader, setShowLoader] = useState(true); // Enable intro loader with animations
-    const { setIntroActive } = useIntro();
-
-    // Play the intro once per session. The header waits while it runs.
-    useEffect(() => {
-        if (hasSeenIntro()) {
-            setShowLoader(false);
-            setIntroActive(false);
-        } else {
-            setIntroActive(true);
-        }
-    }, [setIntroActive]);
-    
-
-    const handleNavigate = (path: string) => {
-        if (path === 'home') {
-            router.push('/');
-        } else if (path === 'atlas') {
-            router.push('/atlas');
-        } else if (path === 'relic') {
-            router.push('/relic');
-        } else if (path === 'quiz') {
-            router.push('/quiz');
-        } else if (path === 'gift') {
-            router.push('/gift');
-        } else {
-            router.push(`/${path}`);
-        }
+  useEffect(() => {
+    const video = film.current;
+    if (!video) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    let visible = false;
+    const sync = () => {
+      if (
+        pausedByVisitor.current ||
+        !visible ||
+        document.hidden ||
+        motion.matches ||
+        connection?.saveData
+      ) {
+        video.pause();
+      } else {
+        void video.play().catch(() => setPlaying(false));
+      }
     };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(video);
+    document.addEventListener("visibilitychange", sync);
+    motion.addEventListener("change", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      motion.removeEventListener("change", sync);
+    };
+  }, []);
 
-    const handleLoaderComplete = useCallback(() => {
-        setShowLoader(false);
-        setIntroActive(false);
-        markIntroSeen();
-    }, [setIntroActive]);
-
-    return (
-        <>
-            {/* Cinematic Entry Loader */}
-            <AnimatePresence mode="wait">
-                {showLoader && (
-                    <EntryLoader onComplete={handleLoaderComplete} />
-                )}
-            </AnimatePresence>
-
-            {/* Main Content. Painted beneath the intro overlay rather than held at
-                opacity 0, so the hero images load and decode while the intro plays
-                and are already in place when it lifts. */}
-            <div
-                className={`w-full bg-theme-alabaster selection:bg-theme-industrial/30 overflow-x-hidden ${showLoader ? 'pointer-events-none' : ''}`}
-            >
-                {/* Hero Entry Section */}
-                <div className="w-full relative h-[calc(100svh-var(--site-header-h,0px))] min-h-[560px]">
-                    <SplitEntry onNavigate={handleNavigate} heroBackgrounds={heroBackgrounds} />
-                </div>
-
-                {/* Collection, invitations and community map, streamed in after the hero */}
-                {children}
-
-                {/* Global Footer */}
-                <GlobalFooter theme="dark" />
+  return (
+    <>
+      <main>
+        <section className={styles.road} aria-labelledby="atlas-title">
+          <Image
+            className={styles.frame}
+            src="/film/atlas-attar.webp"
+            alt=""
+            fill
+            priority
+            unoptimized
+          />
+          <video
+            ref={film}
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            className={styles.frame}
+            hidden={failed}
+            poster="/film/atlas-attar.webp"
+            onPlaying={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onError={() => setFailed(true)}
+            src="/film/atlas-attar.mp4"
+          />
+          <div className={styles.copy}>
+            <p>Perfume oils</p>
+            <h1 id="atlas-title">
+              The <em>Atlas</em>
+            </h1>
+            <div className={styles.links}>
+              <Link href="/atlas">Shop the Atlas</Link>
+              <Link href="/relic">Rare attars</Link>
             </div>
-        </>
-    );
+          </div>
+          {!failed && (
+            <button
+              className={styles.control}
+              type="button"
+              aria-label={playing ? "Pause film" : "Play film"}
+              onClick={() => {
+                const video = film.current;
+                if (!video) return;
+                pausedByVisitor.current = !video.paused;
+                if (video.paused) void video.play().catch(() => setPlaying(false));
+                else video.pause();
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d={playing ? "M4 2h2v12H4zM10 2h2v12h-2z" : "M4 2l10 6-10 6z"} />
+              </svg>
+            </button>
+          )}
+        </section>
+        {children}
+      </main>
+      <GlobalFooter theme="dark" />
+    </>
+  );
 }

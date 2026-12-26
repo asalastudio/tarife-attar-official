@@ -1,13 +1,6 @@
 "use client";
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   ADD_LINES_MUTATION,
   CART_ATTRIBUTES_UPDATE_MUTATION,
@@ -17,20 +10,37 @@ import {
   UPDATE_LINES_MUTATION,
   formatVariantId,
   shopifyFetch,
-} from '@/lib/shopify';
-import { useAttribution } from '@/context/AttributionContext';
-import { useAnalytics } from '@/context/AnalyticsContext';
+} from "@/lib/shopify";
+import { useAttribution } from "@/context/AttributionContext";
+import { useAnalytics } from "@/context/AnalyticsContext";
 import {
   buildAttributionAttributePatch,
   getAttributionAttributeFingerprint,
   ShopifyCartAttribute,
-} from '@/lib/shopify/cart-attributes';
-import { trackShopifyEvent } from '@/lib/analytics/shopify-events';
-import { assertCartMutationSuccess } from '@/lib/shopify/cart-errors';
-import { buildShopifyCatalogContentId } from '@/lib/analytics/meta';
+} from "@/lib/shopify/cart-attributes";
+import { trackShopifyEvent } from "@/lib/analytics/shopify-events";
+import { assertCartMutationSuccess } from "@/lib/shopify/cart-errors";
+import { buildShopifyCatalogContentId } from "@/lib/analytics/meta";
 
-const TRACKING_SYNC_ERROR =
-  'Campaign tracking could not be attached. Please try again before checkout.';
+const CLEANUP_ERROR =
+  "We could not update your privacy choices in the satchel. Retry before checkout.";
+
+function readCartId() {
+  try {
+    return localStorage.getItem("shopify_cart_id");
+  } catch {
+    return null;
+  }
+}
+
+function saveCartId(id: string | null) {
+  try {
+    if (id) localStorage.setItem("shopify_cart_id", id);
+    else localStorage.removeItem("shopify_cart_id");
+  } catch {
+    // Private browsers may allow a cart only for the current page.
+  }
+}
 
 interface CartItem {
   id: string;
@@ -99,6 +109,7 @@ interface ShopifyCartContextType {
   cartTotal: string;
   checkoutUrl: string;
   isReadyForCheckout: boolean;
+  retryCheckout: () => void;
   isLoading: boolean;
   error: string | null;
   addItem: (variantId: string, quantity: number) => Promise<void>;
@@ -109,9 +120,7 @@ interface ShopifyCartContextType {
   clearCart: () => Promise<void>;
 }
 
-const ShopifyCartContext = createContext<ShopifyCartContextType | undefined>(
-  undefined,
-);
+const ShopifyCartContext = createContext<ShopifyCartContextType | undefined>(undefined);
 
 function mutationPayload<T>(response: unknown, operationName: string): T {
   const record = response as {
@@ -122,7 +131,7 @@ function mutationPayload<T>(response: unknown, operationName: string): T {
   if (payload) return payload;
 
   const message = record.errors?.[0]?.message;
-  throw new Error(message || 'Shopify returned an invalid cart response.');
+  throw new Error(message || "Shopify returned an invalid cart response.");
 }
 
 export function ShopifyCartProvider({ children }: { children: React.ReactNode }) {
@@ -134,7 +143,12 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
   const [lastAdded, setLastAdded] = useState<SatchelAddition | null>(null);
   const dismissLastAdded = useCallback(() => setLastAdded(null), []);
   const initializationStartedRef = useRef(false);
-  const syncAttemptRef = useRef<string | null>(null);
+  const adding = useRef(false);
+  const [attempt, retry] = useState(0);
+  const [syncFailure, setSyncFailure] = useState<string | null>(null);
+  const [pendingWrite, setPendingWrite] = useState<string | null>(null);
+  const [uncertainCart, setUncertainCart] = useState<string | null>(null);
+  const retryCheckout = useCallback(() => retry((n) => n + 1), []);
 
   const createNewCart = useCallback(
     async (attributes: ShopifyCartAttribute[]): Promise<ShopifyCart> => {
@@ -146,16 +160,16 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
         cart?: ShopifyCart | null;
         userErrors?: Array<{ message: string }>;
         warnings?: Array<{ code: string; message: string; target: string }>;
-      }>(response, 'cartCreate');
+      }>(response, "cartCreate");
 
-      assertCartMutationSuccess(payload, 'create the cart');
-      if (!payload.cart) throw new Error('Shopify did not return a cart.');
+      assertCartMutationSuccess(payload, "create the cart");
+      if (!payload.cart) throw new Error("Shopify did not return a cart.");
 
       setCart(payload.cart);
-      localStorage.setItem('shopify_cart_id', payload.cart.id);
+      saveCartId(payload.cart.id);
       return payload.cart;
     },
-    [],
+    []
   );
 
   useEffect(() => {
@@ -166,8 +180,8 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
       setIsLoading(true);
       try {
         const urlParams = new URLSearchParams(window.location.search);
-        const urlCartId = urlParams.get('cart_id') || urlParams.get('cart');
-        const storedCartId = localStorage.getItem('shopify_cart_id');
+        const urlCartId = urlParams.get("cart_id") || urlParams.get("cart");
+        const storedCartId = readCartId();
         const cartId = urlCartId || storedCartId;
 
         if (cartId) {
@@ -178,16 +192,16 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
 
           if (response.data?.cart) {
             setCart(response.data.cart);
-            localStorage.setItem('shopify_cart_id', cartId);
+            saveCartId(cartId);
             return;
           }
 
-          if (!urlCartId) localStorage.removeItem('shopify_cart_id');
+          if (!urlCartId) saveCartId(null);
         }
 
         await createNewCart(cartAttributes);
       } catch {
-        setError('Failed to initialize cart. Please refresh and try again.');
+        setError("Failed to initialize cart. Please refresh and try again.");
       } finally {
         setIsLoading(false);
       }
@@ -196,62 +210,64 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
     void initCart();
   }, [attributionReady, cartAttributes, createNewCart]);
 
+  const current = cart?.attributes ?? [];
+  const desiredKey = getAttributionAttributeFingerprint(cartAttributes);
+  const patch = buildAttributionAttributePatch(current, cartAttributes);
+  // If the previous write timed out it may still have reached Shopify.
+  // Confirm removal explicitly on withdrawal, even for a locally clean cart.
+  const needsCleanup = Boolean(cart && !desiredKey && (patch || uncertainCart === cart.id));
+  const syncKey = JSON.stringify([
+    cart?.id,
+    getAttributionAttributeFingerprint(current),
+    desiredKey,
+    attempt,
+  ]);
+  const failed = syncFailure === syncKey;
+
   useEffect(() => {
-    if (!attributionReady || !cart) return;
-
-    const currentAttributes = cart.attributes ?? [];
-    const patch = buildAttributionAttributePatch(
-      currentAttributes,
-      cartAttributes,
-    );
-
-    if (patch === null) {
-      syncAttemptRef.current = null;
-      setError((current) =>
-        current === TRACKING_SYNC_ERROR ? null : current,
-      );
-      return;
-    }
-
-    const attemptFingerprint = [
-      cart.id,
-      getAttributionAttributeFingerprint(currentAttributes),
-      getAttributionAttributeFingerprint(cartAttributes),
-    ].join('|');
-    if (syncAttemptRef.current === attemptFingerprint) return;
-    syncAttemptRef.current = attemptFingerprint;
-
-    let cancelled = false;
-    const syncAttributes = async () => {
+    if (!attributionReady || !cart || pendingWrite || failed || (!patch && !needsCleanup)) return;
+    const cartId = cart.id;
+    const attributes = patch ?? cart.attributes ?? [];
+    setPendingWrite(syncKey);
+    // Serialize writes across changes in consent. Never replace merchandise
+    // with a snapshot taken before a concurrent quantity change.
+    void (async () => {
       try {
         const response = await shopifyFetch({
           query: CART_ATTRIBUTES_UPDATE_MUTATION,
-          variables: { cartId: cart.id, attributes: patch },
+          variables: { cartId, attributes },
+          timeoutMs: 2500,
         });
         const payload = mutationPayload<{
           cart?: ShopifyCart | null;
           userErrors?: Array<{ message: string }>;
-          warnings?: Array<{ code: string; message: string; target: string }>;
-        }>(response, 'cartAttributesUpdate');
-
-        assertCartMutationSuccess(payload, 'attach campaign tracking');
-        if (!payload.cart) {
-          throw new Error('Shopify did not return the updated cart.');
+        }>(response, "cartAttributesUpdate");
+        assertCartMutationSuccess(payload, "update cart attributes");
+        const updated = payload.cart;
+        if (
+          updated?.id !== cartId ||
+          !Array.isArray(updated.attributes) ||
+          getAttributionAttributeFingerprint(updated.attributes) !== desiredKey
+        ) {
+          throw new Error("Unconfirmed cart attribute update.");
         }
-
-        if (!cancelled) setCart(payload.cart);
+        setCart((latest) =>
+          latest?.id === cartId ? { ...latest, attributes: updated.attributes } : latest
+        );
+        setUncertainCart(null);
+        setSyncFailure(null);
       } catch {
-        if (!cancelled) setError(TRACKING_SYNC_ERROR);
+        setUncertainCart(cartId);
+        setSyncFailure(syncKey);
+      } finally {
+        setPendingWrite(null);
       }
-    };
-
-    void syncAttributes();
-    return () => {
-      cancelled = true;
-    };
-  }, [attributionReady, cart, cartAttributes]);
+    })();
+  }, [attributionReady, cart, desiredKey, failed, needsCleanup, patch, pendingWrite, syncKey]);
 
   const addItem = async (variantId: string, quantity: number) => {
+    if (adding.current || isLoading) throw new Error("Your satchel is being updated.");
+    adding.current = true;
     setIsLoading(true);
     setError(null);
 
@@ -262,23 +278,21 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
         query: ADD_LINES_MUTATION,
         variables: {
           cartId: currentCart.id,
-          lines: [
-            { merchandiseId: formattedVariantId, quantity },
-          ],
+          lines: [{ merchandiseId: formattedVariantId, quantity }],
         },
       });
       const payload = mutationPayload<{
         cart?: ShopifyCart | null;
         userErrors?: Array<{ message: string }>;
         warnings?: Array<{ code: string; message: string; target: string }>;
-      }>(response, 'cartLinesAdd');
+      }>(response, "cartLinesAdd");
 
-      assertCartMutationSuccess(payload, 'add the item to the cart');
-      if (!payload.cart) throw new Error('Shopify did not return the cart.');
+      assertCartMutationSuccess(payload, "add the item to the cart");
+      if (!payload.cart) throw new Error("Shopify did not return the cart.");
       setCart(payload.cart);
 
       const addedLine = payload.cart.lines.edges.find(
-        ({ node }) => node.merchandise.id === formattedVariantId,
+        ({ node }) => node.merchandise.id === formattedVariantId
       )?.node;
       if (addedLine) {
         setLastAdded((previous) => ({
@@ -287,44 +301,47 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
           variantTitle: addedLine.merchandise.title,
           quantity,
           image:
-            addedLine.merchandise.image?.url ||
-            addedLine.merchandise.product.featuredImage?.url,
+            addedLine.merchandise.image?.url || addedLine.merchandise.product.featuredImage?.url,
         }));
       }
       const addedPrice = Number(addedLine?.merchandise.price?.amount);
       if (addedLine && Number.isFinite(addedPrice) && addedPrice >= 0) {
-        void trackShopifyEvent({cartId: payload.cart.id, product: {
-          productGid: addedLine.merchandise.product.id, variantGid: addedLine.merchandise.id,
-          name: addedLine.merchandise.product.title, variantName: addedLine.merchandise.title,
-          brand: 'Tarifé Attär', price: String(addedPrice), quantity,
-        }});
+        void trackShopifyEvent({
+          cartId: payload.cart.id,
+          product: {
+            productGid: addedLine.merchandise.product.id,
+            variantGid: addedLine.merchandise.id,
+            name: addedLine.merchandise.product.title,
+            variantName: addedLine.merchandise.title,
+            brand: "Tarifé Attär",
+            price: String(addedPrice),
+            quantity,
+          },
+        });
         const metaContentId = buildShopifyCatalogContentId(
           addedLine.merchandise.product.id,
           addedLine.merchandise.id,
-          process.env.NEXT_PUBLIC_META_CATALOG_COUNTRY || 'US',
+          process.env.NEXT_PUBLIC_META_CATALOG_COUNTRY || "US"
         );
         trackAddToCart(
           {
             item_id: addedLine.merchandise.id,
             item_name: addedLine.merchandise.product.title,
             ...(metaContentId ? { meta_content_id: metaContentId } : {}),
-            ...(addedLine.merchandise.title
-              ? { item_variant: addedLine.merchandise.title }
-              : {}),
+            ...(addedLine.merchandise.title ? { item_variant: addedLine.merchandise.title } : {}),
             price: addedPrice,
             quantity,
           },
-          addedLine.merchandise.price?.currencyCode || 'USD',
+          addedLine.merchandise.price?.currencyCode || "USD"
         );
       }
     } catch (caughtError) {
       const message =
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'Failed to add item to cart.';
+        caughtError instanceof Error ? caughtError.message : "Failed to add item to cart.";
       setError(message);
       throw caughtError;
     } finally {
+      adding.current = false;
       setIsLoading(false);
     }
   };
@@ -336,7 +353,7 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
     }
 
     if (!cart) {
-      setError('No cart available.');
+      setError("No cart available.");
       return;
     }
 
@@ -354,17 +371,13 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
         cart?: ShopifyCart | null;
         userErrors?: Array<{ message: string }>;
         warnings?: Array<{ code: string; message: string; target: string }>;
-      }>(response, 'cartLinesUpdate');
+      }>(response, "cartLinesUpdate");
 
-      assertCartMutationSuccess(payload, 'update the item quantity');
-      if (!payload.cart) throw new Error('Shopify did not return the cart.');
+      assertCartMutationSuccess(payload, "update the item quantity");
+      if (!payload.cart) throw new Error("Shopify did not return the cart.");
       setCart(payload.cart);
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'Failed to update quantity.',
-      );
+      setError(caughtError instanceof Error ? caughtError.message : "Failed to update quantity.");
     } finally {
       setIsLoading(false);
     }
@@ -372,7 +385,7 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
 
   const removeItem = async (lineId: string) => {
     if (!cart) {
-      setError('No cart available.');
+      setError("No cart available.");
       return;
     }
 
@@ -387,17 +400,13 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
         cart?: ShopifyCart | null;
         userErrors?: Array<{ message: string }>;
         warnings?: Array<{ code: string; message: string; target: string }>;
-      }>(response, 'cartLinesRemove');
+      }>(response, "cartLinesRemove");
 
-      assertCartMutationSuccess(payload, 'remove the item from the cart');
-      if (!payload.cart) throw new Error('Shopify did not return the cart.');
+      assertCartMutationSuccess(payload, "remove the item from the cart");
+      if (!payload.cart) throw new Error("Shopify did not return the cart.");
       setCart(payload.cart);
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'Failed to remove item.',
-      );
+      setError(caughtError instanceof Error ? caughtError.message : "Failed to remove item.");
     } finally {
       setIsLoading(false);
     }
@@ -407,10 +416,10 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
     setIsLoading(true);
     setError(null);
     try {
-      localStorage.removeItem('shopify_cart_id');
+      saveCartId(null);
       await createNewCart(cartAttributes);
     } catch {
-      setError('Failed to clear the cart. Please try again.');
+      setError("Failed to clear the cart. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -425,25 +434,23 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
       variantTitle: node.merchandise.title,
       handle: node.merchandise.product.handle,
       quantity: node.quantity,
-      price: String(node.merchandise.price?.amount || '0.00'),
-      currencyCode: node.merchandise.price?.currencyCode || 'USD',
-      image:
-        node.merchandise.image?.url ||
-        node.merchandise.product.featuredImage?.url,
+      price: String(node.merchandise.price?.amount || "0.00"),
+      currencyCode: node.merchandise.price?.currencyCode || "USD",
+      image: node.merchandise.image?.url || node.merchandise.product.featuredImage?.url,
     })) || [];
 
   const itemCount = cart?.totalQuantity || 0;
-  const cartTotal = String(cart?.cost?.totalAmount?.amount || '0.00');
-  const checkoutUrl = cart?.checkoutUrl || '';
-  const isAttributionSynchronized = Boolean(
+  const cartTotal = String(cart?.cost?.totalAmount?.amount || "0.00");
+  const checkoutUrl = cart?.checkoutUrl || "";
+  const isReadyForCheckout = Boolean(
     attributionReady &&
-      cart &&
-      buildAttributionAttributePatch(
-        cart.attributes ?? [],
-        cartAttributes,
-      ) === null,
+    cart &&
+    !isLoading &&
+    !pendingWrite &&
+    !needsCleanup &&
+    (!patch || failed) &&
+    items.length > 0
   );
-  const isReadyForCheckout = isAttributionSynchronized && !isLoading;
 
   return (
     <ShopifyCartContext.Provider
@@ -454,7 +461,8 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
         checkoutUrl,
         isReadyForCheckout,
         isLoading,
-        error,
+        error: needsCleanup && failed ? CLEANUP_ERROR : error,
+        retryCheckout,
         addItem,
         lastAdded,
         dismissLastAdded,
@@ -471,7 +479,7 @@ export function ShopifyCartProvider({ children }: { children: React.ReactNode })
 export function useShopifyCart() {
   const context = useContext(ShopifyCartContext);
   if (context === undefined) {
-    throw new Error('useShopifyCart must be used within a ShopifyCartProvider');
+    throw new Error("useShopifyCart must be used within a ShopifyCartProvider");
   }
   return context;
 }

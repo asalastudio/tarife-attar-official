@@ -1,0 +1,121 @@
+.road {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fffaf0;
+  background: #423927;
+  height: min(78svh, 57vw);
+  min-height: 30rem;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 6.2vw clamp(3rem, 6vw, 7.5rem);
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 68% 65%;
+  z-index: -2;
+}
+.road::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(32deg, rgba(21, 17, 10, 0.73), transparent 59%);
+}
+.copy p,
+.links a {
+  font:
+    500 clamp(0.6875rem, 0.78vw, 0.875rem)/1.5 var(--house-ui),
+    sans-serif;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.copy p {
+  letter-spacing: 0.28em;
+  margin-left: 0.3em;
+}
+.copy h1 {
+  font-family: var(--house-display), Georgia, serif;
+  font-size: clamp(6rem, 10.1vw, 12rem);
+  line-height: 1.02;
+  font-weight: 400;
+  margin: 0.055em 0 0.23em -0.045em;
+  letter-spacing: -0.042em;
+}
+.copy em {
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+.links {
+  display: flex;
+  gap: clamp(1.5rem, 2.6vw, 3rem);
+  align-items: center;
+}
+.links a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  text-underline-offset: 0.55em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.links a:first-child {
+  background: #faf6eb;
+  color: #29251e;
+  padding: 0 1.65rem;
+  text-decoration: none;
+}
+.links a:first-child:hover {
+  background: white;
+}
+.control {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 3vw;
+  bottom: 2.4vw;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: #201d164a;
+}
+.control:hover {
+  background: #201d16a1;
+}
+.road :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+@media (max-width: 760px) {
+  .road {
+    height: min(73svh, 160vw);
+    min-height: 27rem;
+    padding: 2.3rem 6vw 0;
+    align-items: flex-start;
+  }
+  .frame {
+    object-position: 74% 70%;
+  }
+  .road::after {
+    background: linear-gradient(180deg, #17130dd6, #211c1570 40%, transparent 69%);
+  }
+  .copy h1 {
+    font-size: clamp(4.5rem, 20vw, 6.2rem);
+    margin: 0.1em 0 0.16em -0.045em;
+  }
+  .control {
+    right: 1.1rem;
+    bottom: 1.1rem;
+  }
+  .links a:first-child {
+    padding: 0 1.1rem;
+  }
+  .links {
+    gap: 1.2rem;
+  }
+}

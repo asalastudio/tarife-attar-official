@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, MagnifyingGlass, ArrowRight, Sparkle } from "@phosphor-icons/react";
+import { MagnifyingGlass, ArrowRight, Sparkle } from "@phosphor-icons/react";
 import { GlobalFooter } from "@/components/navigation";
 
 // ─── Territory Data ─────────────────────────────────────────────────────────
@@ -73,7 +73,7 @@ const TERRITORIES: Territory[] = [
     textColor: "text-[#C4788A]",
     fragrances: [
       { legacyName: "White Amber", atlasName: "CARMEL", scentNotes: "Warm amber, clean musk, light skin accord", inspiredBy: "California" },
-      { legacyName: "Turkish Rose", atlasName: "DAMASCUS", scentNotes: "Damask rose, Turkish rosewater", inspiredBy: "Syria" },
+      { legacyName: "Turkish Rose", atlasName: "DAMASCUS", scentNotes: "Damask rose, Turkish rosewater", inspiredBy: "Isparta, Turkey" },
       { legacyName: "Arabian Jasmine", atlasName: "TOBAGO", scentNotes: "Jasmine sambac, sweet floral, soft musk", inspiredBy: "Tobago" },
       { legacyName: "Peach Memoir", atlasName: "KANDY", scentNotes: "Soft peach, velvety musk", inspiredBy: "Sri Lanka" },
       { legacyName: "Himalayan Musk", atlasName: "MANALI", scentNotes: "High-altitude musk, clean skin", inspiredBy: "India" },
@@ -131,24 +131,10 @@ export default function NameChangePage() {
 
   return (
     <div className="min-h-screen bg-theme-alabaster text-theme-charcoal flex flex-col">
-      {/* Header */}
-      <header className="px-6 md:px-24 py-6 border-b border-theme-charcoal/5">
-        <div className="max-w-[1800px] mx-auto flex items-center justify-between">
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-3 min-h-11 font-mono text-xs uppercase tracking-widest opacity-60 hover:opacity-100 transition-opacity"
-          >
-            <ArrowLeft weight="thin" className="w-5 h-5" />
-            Return
-          </button>
-          <span className="font-mono text-xs font-semibold uppercase tracking-[0.6em] opacity-60">
-            Atlas Reference
-          </span>
-        </div>
-      </header>
+
 
       {/* Hero */}
-      <main className="flex-1">
+      <main className="service flex-1">
         <section className="px-6 md:px-24 pt-20 pb-16">
           <div className="max-w-4xl mx-auto text-center">
             <motion.div
@@ -157,14 +143,10 @@ export default function NameChangePage() {
               transition={{ duration: 0.8 }}
             >
               <h1 className="text-5xl md:text-7xl font-serif italic tracking-tighter leading-[0.9] mb-6">
-                The Atlas Has Arrived
+                Find a renamed fragrance
               </h1>
               <p className="text-xl opacity-90 font-serif leading-relaxed max-w-2xl mx-auto mb-4">
-                Same oils. Same formulations. New names inspired by the real
-                places that shaped each scent.
-              </p>
-              <p className="text-base opacity-70 font-mono uppercase tracking-wider font-medium">
-                28 fragrances · 4 territories · One atlas
+                Search for the name on your bottle to find it in the Atlas.
               </p>
             </motion.div>
           </div>

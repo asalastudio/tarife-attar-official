@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from "next/image";
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import { motion, useInView } from "framer-motion";
+import { useInView } from "framer-motion";
 import dynamic from "next/dynamic";
 import { Product } from "@/types";
 import { urlForImage } from "@/sanity/lib/image";
@@ -68,17 +68,11 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
 
     const giftHighlight = giftProducts.find((p) => p.inStock !== false) ?? giftProducts[0];
 
-    const handleProductClick = (product: Product) => {
-        if (product.slug?.current) {
-            router.push(`/product/${product.slug.current}`);
-        }
-    };
-
     return (
         <>
             {/* Featured Grid Section */}
-            <section className="py-20 md:py-48 px-4 sm:px-6 md:px-24">
-                <header className="mb-12 md:mb-24 flex flex-col md:flex-row justify-between items-baseline border-b border-theme-charcoal/5 pb-8 md:pb-12 gap-4 md:gap-8">
+            <section className="py-14 md:py-24 px-[6.2vw]">
+                <header className="mb-8 md:mb-12 flex flex-col md:flex-row justify-between items-baseline border-b border-theme-charcoal/5 pb-5 md:pb-7 gap-4 md:gap-8">
                     <h2 className="text-3xl md:text-6xl font-serif italic tracking-tight text-theme-charcoal leading-none">
                         From the collection
                     </h2>
@@ -90,14 +84,13 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                     </button>
                 </header>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-12 sm:gap-16 md:gap-20">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 sm:gap-7 md:gap-10">
                     {featuredProducts && featuredProducts.length > 0 ? (
                         featuredProducts.map((product) => (
-                            <motion.div
+                            <Link
                                 key={product._id}
-                                whileHover={{ y: -10 }}
-                                onClick={() => handleProductClick(product)}
-                                className="group cursor-pointer flex flex-col space-y-6 md:space-y-10"
+                                href={product.slug?.current ? `/product/${product.slug.current}` : "/atlas"}
+                                className="group cursor-pointer flex flex-col space-y-4 md:space-y-5"
                             >
                                 <div className="relative w-full aspect-[4/5] bg-[#F8F7F2] overflow-hidden shadow-sm border border-theme-charcoal/5">
                                     {(() => {
@@ -156,7 +149,7 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                                 <div className="space-y-3">
                                     <div className="flex flex-col gap-1">
                                         <div className="flex justify-between items-baseline">
-                                            <h3 className="text-xl md:text-2xl font-serif italic text-theme-charcoal leading-none group-hover:tracking-tighter transition-all">
+                                            <h3 className="text-xl md:text-2xl font-serif italic text-theme-charcoal leading-none group-hover:underline underline-offset-4">
                                                 {product.title}
                                             </h3>
                                             {product.price && (
@@ -171,11 +164,11 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                                             className="text-[10px] !text-theme-charcoal/70"
                                         />
                                     </div>
-                                    <p className="font-mono text-[8px] uppercase tracking-widest opacity-70">
+                                    <p className="font-mono text-[10px] uppercase tracking-widest opacity-70">
                                         {product.collectionType === 'atlas' ? 'ATLAS COLLECTION' : 'RELIC VAULT'}
                                     </p>
                                 </div>
-                            </motion.div>
+                            </Link>
                         ))
                     ) : (
                         <div className="col-span-full py-20 text-center opacity-40 font-mono text-sm">
@@ -188,18 +181,18 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
             {/* Territory Quiz CTA */}
             <section className="py-16 md:py-24 px-4 sm:px-6 md:px-24 bg-theme-charcoal/[0.02]">
                 <div className="max-w-3xl mx-auto text-center">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold block mb-4">
-                        Find Your Signature
+                    <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[#745526] block mb-4">
+                        Scent finder
                     </span>
                     <h2 className="text-3xl md:text-5xl font-serif italic tracking-tight text-theme-charcoal leading-tight mb-4">
-                        Discover Your Territory
+                        Which notes do you like?
                     </h2>
                     <p className="font-serif text-lg md:text-xl text-theme-charcoal/70 mb-8 max-w-xl mx-auto">
-                        Four olfactory worlds. Five questions. One path that speaks to your soul.
+                        Answer five questions to find a perfume oil that suits you.
                     </p>
                     <button
                         onClick={() => handleNavigate('quiz')}
-                        className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 rounded-full font-mono text-xs uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors"
+                        className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 font-mono text-xs uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors"
                     >
                         Take the Quiz
                         <span>→</span>
@@ -239,20 +232,20 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
 
                             {/* Copy */}
                             <div className="text-center md:text-left flex-1">
-                                <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold block mb-4">
-                                    A Third Path
+                                <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-[#745526] block mb-4">
+                                    Gift sets
                                 </span>
                                 <h2 className="text-3xl md:text-5xl font-serif italic tracking-tight text-theme-charcoal leading-tight mb-4">
-                                    Give the Whole Journey
+                                    {giftHighlight.title}
                                 </h2>
                                 <p className="font-serif text-lg md:text-xl text-theme-charcoal/70 mb-8 max-w-xl mx-auto md:mx-0">
                                     {giftHighlight.setSize
-                                        ? `A ${giftHighlight.setSize}-piece mystery box for the curious wanderer. Every territory, one gift.`
-                                        : 'Curated sets and travel collections, bundled and ready to give.'}
+                                        ? `A set of ${giftHighlight.setSize} scents to try side by side.`
+                                        : 'Explore the collection in smaller sizes.'}
                                 </p>
                                 <button
                                     onClick={() => handleNavigate('gift')}
-                                    className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 rounded-full font-mono text-xs uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors"
+                                    className="inline-flex items-center gap-3 bg-theme-charcoal text-theme-alabaster px-8 py-4 font-mono text-xs uppercase tracking-[0.2em] hover:bg-theme-charcoal/90 transition-colors"
                                 >
                                     Shop Gift Sets
                                     <span>→</span>
@@ -275,7 +268,7 @@ export function HomeSections({ featuredProducts, placeholderImages, portsOfCall 
                                 The Tarife Attar Community
                             </h2>
                             <p className="font-serif text-base text-[#f5f0eb]/75 mt-3 max-w-lg mx-auto">
-                                Every gold dot represents a city where Tarife Attar found a home.
+                                See where our fragrances have traveled.
                             </p>
                         </div>
                         <div ref={mapRef} className="w-full h-[50vh] md:h-[60vh] rounded-lg overflow-hidden border border-[#C4A265]/10">

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ShoppingBag, Trash, ArrowSquareOut, BookmarkSimple, Check } from "@phosphor-icons/react";
+import { ShoppingBag, Trash, ArrowSquareOut, BookmarkSimple, Check } from "@phosphor-icons/react";
 import { useAnalytics, useAttribution, usePrivacy, useShopifyCart } from "@/context";
 import { GlobalFooter } from "@/components/navigation";
 import { allowedCheckoutHosts, getAttributedCheckoutUrl } from "@/lib/attribution/checkout-url";
@@ -36,6 +36,7 @@ export default function CartPage() {
     cartTotal,
     checkoutUrl,
     isReadyForCheckout,
+    retryCheckout,
     isLoading,
     error,
     updateItemQuantity,
@@ -94,8 +95,7 @@ export default function CartPage() {
   useEffect(() => {
     if (items.length === 0) return;
 
-    const hasSaved = localStorage.getItem('satchel-saved');
-    if (hasSaved) return;
+    try { if (localStorage.getItem('satchel-saved')) return; } catch { return; }
 
     const timer = setTimeout(() => {
       setShowSaveCart(true);
@@ -146,25 +146,10 @@ export default function CartPage() {
 
   return (
     <div className="min-h-screen bg-theme-alabaster text-theme-charcoal flex flex-col">
-      {/* Header */}
-      <header className="px-4 md:px-24 py-4 md:py-6 border-b border-theme-charcoal/5">
-        <div className="max-w-[1800px] mx-auto flex items-center justify-between">
-          <button
-            onClick={() => router.back()}
-            className="flex items-center gap-2 md:gap-3 min-h-11 -ml-1 px-1 font-mono text-[10px] uppercase tracking-[0.3em] md:tracking-widest opacity-60 hover:opacity-100 transition-opacity"
-          >
-            <ArrowLeft weight="thin" className="w-4 h-4" />
-            <span className="hidden sm:inline">Return to Gallery</span>
-            <span className="sm:hidden">Back</span>
-          </button>
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] md:tracking-[0.6em] text-theme-gold">
-            Satchel ({itemCount})
-          </span>
-        </div>
-      </header>
+
 
       {/* Content */}
-      <main className="flex-1 px-4 md:px-24 py-8 md:py-20">
+      <main className="service flex-1 min-h-[65svh] px-4 md:px-24 py-8 md:py-20">
         <div className="max-w-[1200px] mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -176,19 +161,25 @@ export default function CartPage() {
             </h1>
 
             {(error || checkoutError) && (
-              <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded">
+              <div role="alert" className="mb-8 p-4 bg-red-50 border border-red-200 rounded">
                 <p className="font-mono text-xs uppercase tracking-widest text-red-800">
-                  Error: {error || checkoutError}
+                  {error || checkoutError}
                 </p>
-                <p className="font-mono text-[10px] uppercase tracking-widest text-red-600 mt-2 opacity-80">
-                  {error
-                    ? 'Please check your Shopify configuration or try refreshing the page.'
-                    : 'Please try refreshing the page or adding items to your cart again.'}
-                </p>
+                {error && !isReadyForCheckout && items.length > 0 ? (
+                  <button className="min-h-11 underline" type="button" onClick={retryCheckout}>
+                    Retry checkout
+                  </button>
+                ) : (
+                  <button className="min-h-11 underline" type="button" onClick={() => window.location.reload()}>
+                    Reload satchel
+                  </button>
+                )}
               </div>
             )}
 
-            {items.length === 0 ? (
+            {isLoading && !items.length ? (
+              <p role="status">Opening your satchel…</p>
+            ) : items.length === 0 ? (
               <div className="text-center py-20">
                 <ShoppingBag weight="thin" className="w-16 h-16 mx-auto mb-8 opacity-20" />
                 <p className="font-serif italic text-xl opacity-60 mb-8">
@@ -213,7 +204,7 @@ export default function CartPage() {
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 20 }}
-                        className="flex gap-3 md:gap-6 p-4 md:p-6 border border-theme-charcoal/10 bg-white/50 backdrop-blur-sm"
+                        className="flex gap-3 md:gap-6 py-5 border-y border-theme-charcoal/20"
                       >
                         <div className="relative w-16 h-20 md:w-24 md:h-32 bg-theme-charcoal/5 flex items-center justify-center border border-theme-charcoal/5 flex-shrink-0 overflow-hidden">
                           {item.image ? (
@@ -313,7 +304,7 @@ export default function CartPage() {
                           <span className="font-mono text-xl block">
                             ${parseFloat(cartTotal || '0').toFixed(2)}
                           </span>
-                          <span className="font-mono text-[9px] uppercase opacity-40 tracking-widest">USD</span>
+                          <span className="font-mono text-[9px] uppercase opacity-40 tracking-widest">{commerceCurrency}</span>
                         </div>
                       </div>
                       {isReadyForCheckout &&
@@ -346,16 +337,10 @@ export default function CartPage() {
                               ? 'Preparing Checkout...'
                               : !safeCheckoutUrl
                                 ? 'Checkout Unavailable'
-                                : 'Attaching Campaign...'}
+                                : 'Preparing checkout…'}
                         </button>
                       )}
 
-                      <div className="mt-6 flex flex-wrap justify-center gap-4 opacity-30 grayscale contrast-200">
-                        {/* Simple placeholder icons for payment methods */}
-                        <div className="font-mono text-[8px] uppercase border border-theme-charcoal px-2 py-1">Visa</div>
-                        <div className="font-mono text-[8px] uppercase border border-theme-charcoal px-2 py-1">Amex</div>
-                        <div className="font-mono text-[8px] uppercase border border-theme-charcoal px-2 py-1">Apple Pay</div>
-                      </div>
                     </div>
 
                     {/* Save Your Satchel - Email Capture */}
@@ -381,6 +366,7 @@ export default function CartPage() {
                               type="email"
                               value={saveCartEmail}
                               onChange={(e) => setSaveCartEmail(e.target.value)}
+                              aria-label="Email for your satchel reminder"
                               placeholder="your@email.com"
                               required
                               className="w-full px-4 py-3 rounded-lg border border-theme-charcoal/10 bg-white/80 font-serif text-base focus:outline-none focus:border-theme-gold/50"

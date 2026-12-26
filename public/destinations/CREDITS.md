@@ -1,0 +1,34 @@
+# Atlas photographs
+
+The destination photographs come from Wikimedia Commons. The storefront uses the original files at web resolution and applies a crop, color treatment and grain in CSS. Each displayed treatment is available under the same license as the source photograph. Photos depict the named destinations. The coordinate links identify catalog locations, which can differ from the camera positions.
+
+* **Aden, Yemen** — [Street Scene Aden Yemen.jpg](https://commons.wikimedia.org/wiki/File:Street_Scene_Aden_Yemen.jpg) by Jialiang Gao · www.peace-on-earth.org. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Astoria, Oregon** — [Astoria Riverfront Trolley on trestle west of 2nd Street-crop.jpg](https://commons.wikimedia.org/wiki/File:Astoria_Riverfront_Trolley_on_trestle_west_of_2nd_Street-crop.jpg) by Steve Morgan. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Salvador, Bahia, Brazil** — [Pelourinho - Igreja Rosario dos Pretos.jpg](https://commons.wikimedia.org/wiki/File:Pelourinho_-_Igreja_Rosario_dos_Pretos.jpg) by Ciroamado. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Bahrain Pearl Diving Coast** — [Bahrain's Pearling Pathway (18640000885).jpg](https://commons.wikimedia.org/wiki/File:Bahrain%27s_Pearling_Pathway_%2818640000885%29.jpg) by Kim Kash. [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+* **Beirut, Lebanon** — [Pigeon Rocks Sunset (48707394).jpg](https://commons.wikimedia.org/wiki/File:Pigeon_Rocks_Sunset_%2848707394%29.jpg) by upyernoz. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+* **Big Sur, California** — [Central Californian Coastline, Big Sur - May 2013.jpg](https://commons.wikimedia.org/wiki/File:Central_Californian_Coastline,_Big_Sur_-_May_2013.jpg) by Diliff. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Carmel-by-the-Sea, California** — [Carmel Beach May 2013 (cropped).JPG](https://commons.wikimedia.org/wiki/File:Carmel_Beach_May_2013_%28cropped%29.JPG) by Ariel E Barry. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Isparta, Turkey** — [Isparta Firdevs Bey Bedesteni 2465.jpg](https://commons.wikimedia.org/wiki/File:Isparta_Firdevs_Bey_Bedesteni_2465.jpg) by Dosseman. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Albaicín, Granada, Spain** — [Granada 02.jpg](https://commons.wikimedia.org/wiki/File:Granada_02.jpg) by Mihael Grmek. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Habana Vieja, Cuba** — [Street 3 La Habana Vieja.JPG](https://commons.wikimedia.org/wiki/File:Street_3_La_Habana_Vieja.JPG) by gildemax. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Hudson, New York** — [Warren Street west view, Hudson, NY.jpg](https://commons.wikimedia.org/wiki/File:Warren_Street_west_view%2C_Hudson%2C_NY.jpg) by English Wikipedia user Daniel Case. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Kandy, Sri Lanka** — [Kandy Sri Lanka (25818382171).jpg](https://commons.wikimedia.org/wiki/File:Kandy_Sri_Lanka_%2825818382171%29.jpg) by Charith Gunarathna. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+* **Malabar Coast, India** — [Uru.jpg](https://commons.wikimedia.org/wiki/File:Uru.jpg) by (WT-en) Rahulclt. Public domain.
+* **Manali, India** — [Beas river at Manali.jpg](https://commons.wikimedia.org/wiki/File:Beas_river_at_Manali.jpg) by Simrank0599. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Jemaa el-Fnaa, Morocco** — [Jmaalfnaa.jpg](https://commons.wikimedia.org/wiki/File:Jmaalfnaa.jpg) by JatRam. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+* **Medina, Saudi Arabia** — [Jabal-e-Uhud.jpg](https://commons.wikimedia.org/wiki/File:Jabal-e-Uhud.jpg) by Bintladen. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Meishan, Sichuan, China** — [眉山报恩寺照片.JPG](https://commons.wikimedia.org/wiki/File:%E7%9C%89%E5%B1%B1%E6%8A%A5%E6%81%A9%E5%AF%BA%E7%85%A7%E7%89%87.JPG) by Nekitarc. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Monaco** — [МОНАКО - panoramio (4).jpg](https://commons.wikimedia.org/wiki/File:%D0%9C%D0%9E%D0%9D%D0%90%D0%9A%D0%9E_-_panoramio_%284%29.jpg) by Nikolai Karaneschev. [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+* **Riyadh Oud Souks, Saudi Arabia** — [Incense souk in downtown Riyadh (12754047044).jpg](https://commons.wikimedia.org/wiki/File:Incense_souk_in_downtown_Riyadh_%2812754047044%29.jpg) by Francisco Anzola. [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+* **Sana'a, Yemen** — [Market Stall, Sanaa (10035122126).jpg](https://commons.wikimedia.org/wiki/File:Market_Stall%2C_Sanaa_%2810035122126%29.jpg) by Rod Waddington. [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+* **Samarkand, Uzbekistan** — [Shohi-Zinda majmuasi (Shah-i-Zinda, Шахи-Зинда).jpg](https://commons.wikimedia.org/wiki/File:Shohi-Zinda_majmuasi_%28Shah-i-Zinda%2C_%D0%A8%D0%B0%D1%85%D0%B8-%D0%97%D0%B8%D0%BD%D0%B4%D0%B0%29.jpg) by Petar Milošević. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Serengeti, Tanzania** — [Tanzania- Serengeti National Park- elefante.jpg](https://commons.wikimedia.org/wiki/File:Tanzania-_Serengeti_National_Park-_elefante.jpg) by Mario Falcetti. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+* **Mount Etna, Sicily** — [Mt Etna and Catania1.jpg](https://commons.wikimedia.org/wiki/File:Mt_Etna_and_Catania1.jpg) by BenAveling. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+* **Siwa Oasis, Egypt** — [Siwa oasis - Egypt.jpg](https://commons.wikimedia.org/wiki/File:Siwa_oasis_-_Egypt.jpg) by Mohammed Moussa. [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+* **Tangier, Morocco** — [Evening in Tangier (55308776215).jpg](https://commons.wikimedia.org/wiki/File:Evening_in_Tangier_%2855308776215%29.jpg) by Dennis Sylvester Hurd. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+* **Tarifa, Spain** — [Tarifa Playa de Los Lances - 05 (10479559976).jpg](https://commons.wikimedia.org/wiki/File:Tarifa_Playa_de_Los_Lances_-_05_%2810479559976%29.jpg) by Andrew Nash. [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/).
+* **Tigris River, Iraq** — [Haifa street, as seen from the medical city hospital across the tigres.jpg](https://commons.wikimedia.org/wiki/File:Haifa_street%2C_as_seen_from_the_medical_city_hospital_across_the_tigres.jpg) by Zzztriple2000. Public domain.
+* **Tobago** — [Artisanal Fishing - Tobago, West Indies.jpg](https://commons.wikimedia.org/wiki/File:Artisanal_Fishing_-_Tobago%2C_West_Indies.jpg) by Kalamazadkhan. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The coastline chart uses public domain Natural Earth geography via world-atlas.

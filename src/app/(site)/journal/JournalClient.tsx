@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+
+import { PageIntro } from "../PageIntro";
 import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar } from "@phosphor-icons/react";
+import { Calendar } from "@phosphor-icons/react";
 import Image from 'next/image';
 import Link from 'next/link';
 import { urlForImage } from '@/sanity/lib/image';
@@ -27,11 +28,11 @@ interface Props {
 }
 
 const CATEGORIES = [
-  { id: 'all', label: 'All', icon: null },
-  { id: 'field-notes', label: 'Field Notes', icon: '📍' },
-  { id: 'behind-the-blend', label: 'Behind the Blend', icon: '🧪' },
-  { id: 'territory-spotlight', label: 'Territory Spotlight', icon: '🗺️' },
-  { id: 'collector-archives', label: 'Collector Archives', icon: '📦' },
+  { id: 'all', label: 'All' },
+  { id: 'field-notes', label: 'Field Notes' },
+  { id: 'behind-the-blend', label: 'Behind the Blend' },
+  { id: 'territory-spotlight', label: 'Territory Spotlight' },
+  { id: 'collector-archives', label: 'Collector Archives' },
 ];
 
 const TERRITORY_COLORS: Record<string, string> = {
@@ -42,7 +43,7 @@ const TERRITORY_COLORS: Record<string, string> = {
 };
 
 export function JournalClient({ entries }: Props) {
-  const router = useRouter();
+
   const [activeCategory, setActiveCategory] = useState('all');
 
   // The header menu links to /journal?category=..., so open on that category.
@@ -67,53 +68,23 @@ export function JournalClient({ entries }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-theme-alabaster text-theme-charcoal">
-      {/* Section bar, in flow under the site header (it was fixed and covered it) */}
-      <div className="border-b border-theme-charcoal/5">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
-          <button
-            onClick={() => router.push('/')}
-            className="flex items-center gap-2 min-h-11 min-w-11 font-mono text-xs uppercase tracking-widest opacity-60 hover:opacity-100 transition-opacity"
-          >
-            <ArrowLeft weight="thin" className="w-4 h-4" />
-            <span className="sr-only sm:not-sr-only">Back to Site</span>
-          </button>
-          <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold">
-            The Journal
-          </span>
-        </div>
-      </div>
-
-      {/* Hero */}
-      <section className="pt-5 md:pt-12 pb-12 md:pb-16 px-4 md:px-8">
-        <div className="max-w-[1400px] mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl"
-          >
-            <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold block mb-4">
-              Field Notes · Stories · Discoveries
-            </span>
-            <h1 className="text-4xl md:text-6xl font-serif italic tracking-tighter leading-tight mb-6">
-              The Journal
-            </h1>
-            <p className="font-serif text-lg md:text-xl text-theme-charcoal/60 leading-relaxed">
-              Dispatches from the field. Behind-the-blend revelations. 
-              Territory deep dives. Stories from the archive.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <div className="collection journal min-h-screen bg-theme-alabaster text-theme-charcoal">
+      <PageIntro
+        label="From Tarifé Attär"
+        description="Stories about the people, places and ingredients behind our fragrances."
+        link={{ href: "/field-journal", text: "Read the Field Journal" }}
+      >
+        The <em>Journal</em>
+      </PageIntro>
 
       {/* Category Filter */}
       <section className="px-4 md:px-8 pb-8">
         <div className="max-w-[1400px] mx-auto">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+          <div className="families story-index">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
+                aria-pressed={activeCategory === cat.id}
                 onClick={() => setActiveCategory(cat.id)}
                 className={`flex items-center gap-2 min-h-11 px-4 py-2 rounded-full font-mono text-[10px] uppercase tracking-[0.15em] whitespace-nowrap transition-all ${
                   activeCategory === cat.id
@@ -121,7 +92,7 @@ export function JournalClient({ entries }: Props) {
                     : 'bg-theme-charcoal/5 text-theme-charcoal/60 hover:bg-theme-charcoal/10'
                 }`}
               >
-                {cat.icon && <span>{cat.icon}</span>}
+
                 {cat.label}
               </button>
             ))}
@@ -198,7 +169,7 @@ export function JournalClient({ entries }: Props) {
                 No entries in this category yet.
               </p>
               <p className="font-mono text-[10px] uppercase tracking-widest text-theme-charcoal/30 mt-4">
-                New stories coming soon
+
               </p>
             </div>
           ) : (

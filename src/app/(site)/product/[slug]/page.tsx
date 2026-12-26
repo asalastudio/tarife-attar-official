@@ -8,7 +8,6 @@ import {
   SHARE_PAD_COLOR,
   buildOffers,
   productKind,
-  schemaAvailability,
   shopifyShareImageUrl,
   toShopifyProductGid,
 } from "@/lib/product-structured-data";
@@ -21,14 +20,6 @@ interface ProductPageProps {
     slug: string;
   }>;
 }
-
-// Territory pricing, used for structured data only when Shopify cannot be reached
-const territoryPricing: Record<string, { min: number; max: number }> = {
-  ember: { min: 28, max: 48 },
-  tidal: { min: 30, max: 50 },
-  petal: { min: 30, max: 50 },
-  terra: { min: 33, max: 55 },
-};
 
 // The metadata and the page both need the live offers; fetch them once per request.
 const getOffersFor = cache(async (shopifyProductId?: string | number | null) => {
@@ -51,26 +42,6 @@ function productImages(product: any, featuredImageUrl?: string | null) {
   } catch {
     return null;
   }
-}
-
-function fallbackOffers(product: any, productName: string, url: string) {
-  const base = {
-    '@type': 'Offer',
-    priceCurrency: 'USD',
-    availability: schemaAvailability(product.inStock !== false),
-    itemCondition: 'https://schema.org/NewCondition',
-    url,
-    seller: { '@type': 'Organization', name: 'Tarife Attar' },
-  };
-  if (product.collectionType === 'atlas') {
-    const pricing = territoryPricing[product.atlasData?.atmosphere] || territoryPricing.ember;
-    return [
-      { ...base, name: '6ml Glass Wand Applicator', price: pricing.min },
-      { ...base, name: '12ml Glass Wand Applicator', price: pricing.max },
-    ];
-  }
-  const price = Number(product.price);
-  return Number.isFinite(price) && price > 0 ? [{ ...base, name: productName, price }] : [];
 }
 
 function buildScentDescription(product: any): string {
@@ -205,9 +176,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const productUrl = `https://tarifeattar.com/product/${slug}`;
   const offers = await getOffersFor(product.shopifyProductId);
   const images = productImages(product, offers?.featuredImageUrl);
+  // During a Shopify outage keep the product and photos, but omit unverified offers.
   const schemaOffers = offers?.variants.length
     ? buildOffers(offers.variants, { productName, url: productUrl, applicator: kind.applicator })
-    : fallbackOffers(product, productName, productUrl);
+    : [];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -240,7 +212,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProductDetailClient product={product as any} placeholderImages={placeholderImages} />
+      <ProductDetailClient key={slug} product={product as any} placeholderImages={placeholderImages} />
     </>
   );
 }

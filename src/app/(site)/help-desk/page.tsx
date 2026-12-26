@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, CaretDown, MagnifyingGlass, Sparkle, BookOpen, Tag } from "@phosphor-icons/react";
+import { CaretDown, MagnifyingGlass, BookOpen, Tag } from "@phosphor-icons/react";
 import { GlobalFooter } from "@/components/navigation";
 import { useQuery } from "convex/react";
 import React from "react";
@@ -105,6 +105,13 @@ export default function HelpDeskPage() {
     brandId ? { brandId } : "skip"
   );
 
+  const [delayed, setDelayed] = useState(false);
+  useEffect(() => {
+    if (articles !== undefined) return;
+    const timer = window.setTimeout(() => setDelayed(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [articles]);
+
   const categories = useQuery(
     "knowledge:getCategories" as any,
     brandId ? { brandId } : "skip"
@@ -146,37 +153,23 @@ export default function HelpDeskPage() {
 
   return (
     <div className="min-h-screen bg-theme-alabaster text-theme-charcoal flex flex-col">
-      {/* Header */}
-      <header className="px-6 md:px-24 py-6 border-b border-theme-charcoal/5">
-        <div className="max-w-[1800px] mx-auto flex items-center justify-between">
-          <button
-            onClick={() => router.push("/")}
-            className="flex items-center gap-3 min-h-11 font-mono text-[10px] uppercase tracking-widest opacity-70 hover:opacity-100 transition-opacity"
-          >
-            <ArrowLeft weight="thin" className="w-4 h-4" />
-            Return
-          </button>
-          <span className="font-mono text-[10px] uppercase tracking-[0.6em] opacity-40 flex items-center gap-2">
-            <Sparkle weight="thin" className="w-3 h-3 text-theme-gold" /> Protocol: Eleanor
-          </span>
-        </div>
-      </header>
+
 
       {/* Content */}
-      <main className="flex-1 px-6 md:px-24 py-20 pb-32">
+      <main className="service flex-1 px-5 md:px-20 py-12 md:py-16 pb-32">
         <div className="max-w-3xl mx-auto">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="mb-16"
+            className="mb-9"
           >
             <h1 className="text-4xl md:text-6xl font-serif italic tracking-tighter leading-[0.9] mb-4">
-              Knowledge Base
+              Help desk
             </h1>
             <p className="text-sm font-mono uppercase tracking-[0.3em] opacity-60 flex items-center gap-2">
-              <Sparkle weight="thin" className="w-4 h-4 text-theme-gold" />
-              Living Archive · Powered by Eleanor
+
+              Fragrances, ingredients and orders
             </p>
           </motion.div>
 
@@ -190,7 +183,7 @@ export default function HelpDeskPage() {
             <MagnifyingGlass weight="thin" className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 opacity-40" />
             <input
               type="text"
-              placeholder="Search specific formulations, ingredients, or policies..."
+              aria-label="Search the help desk" placeholder="Search our articles"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-white border border-theme-charcoal/10 pl-12 pr-4 py-4 font-serif text-lg placeholder:text-theme-charcoal/40 focus:outline-none focus:border-theme-gold focus:ring-1 focus:ring-theme-gold/30 rounded-sm shadow-sm transition-all"
@@ -233,17 +226,17 @@ export default function HelpDeskPage() {
 
           {/* Live Dynamic Accordion List */}
           <div className="border-t border-theme-charcoal/5 min-h-[300px]">
-            {articles === undefined ? (
+            {articles === undefined && !delayed ? (
               <div className="py-20 text-center flex flex-col items-center justify-center opacity-50 animate-pulse">
-                <Sparkle weight="thin" className="w-6 h-6 mb-4 text-theme-gold" />
-                <p className="font-mono text-xs uppercase tracking-widest text-theme-charcoal">Consulting Eleanor...</p>
+
+                <p className="font-mono text-xs uppercase tracking-widest text-theme-charcoal">Loading articles…</p>
               </div>
             ) : dynamicArticles.length === 0 ? (
               <div className="py-20 text-center flex flex-col items-center justify-center opacity-60">
                 <BookOpen weight="thin" className="w-10 h-10 mb-4 opacity-20" />
-                <p className="font-serif text-xl italic mb-2">The archive is currently awaiting new inquiries.</p>
+                <p className="font-serif text-xl italic mb-2">{articles === undefined ? 'Articles are taking longer than usual.' : 'No articles are available yet.'}</p>
                 <p className="text-sm font-mono opacity-60 uppercase tracking-widest max-w-sm leading-relaxed mx-auto">
-                  As our concierge answers novel questions, this repository will autonomously populate. Use the sidecar to ask Eleanor a question.
+                  Try the FAQ or <a href="/support" className="underline">contact us</a> about your order.
                 </p>
               </div>
             ) : filteredArticles.length > 0 ? (
@@ -274,13 +267,13 @@ export default function HelpDeskPage() {
             className="mt-20 text-center pt-10 border-t border-theme-charcoal/5"
           >
             <p className="font-serif text-2xl italic opacity-80 mb-6">
-              Seeking standard protocols?
+              Looking for shipping or return information?
             </p>
             <button
               onClick={() => router.push("/faq")}
               className="inline-flex items-center gap-3 px-8 py-4 border border-theme-charcoal/30 font-mono text-xs font-semibold uppercase tracking-[0.3em] hover:bg-theme-charcoal hover:text-theme-alabaster transition-all duration-500"
             >
-              View Foundational FAQ
+              Read the FAQ
             </button>
           </motion.div>
 

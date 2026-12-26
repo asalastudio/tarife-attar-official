@@ -4,29 +4,17 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-import { ArrowLeft, Plus, Minus, Gift, MapPin, Calendar, Drop, Check, WarningCircle, MapTrifold as MapIcon, Flame, Flower, Waves, TreeEvergreen, SpeakerHigh, Play, Pause, Compass } from "@phosphor-icons/react";
+import { ArrowLeft, Plus, Minus, Gift, Calendar, Drop, Check, WarningCircle, Flame, Flower, Waves, TreeEvergreen, SpeakerHigh, Play, Pause, Compass } from "@phosphor-icons/react";
 import { urlForImage } from "@/sanity/lib/image";
 import { getPlaceholderImageUrl } from "@/lib/placeholder-image";
 import { useAnalytics, useShopifyCart } from "@/context";
-import { checkVariantAvailability } from "@/lib/shopify/client";
+import { getVariantOffer, type VariantOffer } from "@/lib/shopify/client";
 import { PlaceholderImagesQueryResult } from "@/sanity/lib/queries";
 import { GlobalFooter } from "@/components/navigation";
 import { PortableText } from "@portabletext/react";
-import { getClassLabel, getCoordinateLabel } from "@/lib/brandSystem";
+import { getClassLabel } from "@/lib/brandSystem";
 import { LegacyName } from "@/components/product/LegacyName";
-import dynamic from "next/dynamic";
-
-const WaypointMiniMap = dynamic(
-  () => import("@/components/atlas/WaypointMiniMap").then(mod => ({ default: mod.WaypointMiniMap })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="aspect-[16/9] bg-theme-charcoal/[0.03] border border-theme-charcoal/10 flex items-center justify-center">
-        <MapIcon weight="thin" className="w-12 h-12 opacity-[0.06]" />
-      </div>
-    ),
-  }
-);
+import { Place } from "@/components/atlas/Place";
 import { triggerEssenceDrop } from "@/components/cart/Satchel";
 import { CompactAudioButton } from "@/components/ui/CompactAudioButton";
 import { buildShopifyCatalogContentId } from "@/lib/analytics/meta";
@@ -425,20 +413,11 @@ const TERRITORY_NAMES: Record<string, string> = {
   terra: "Terra",
 };
 
-// Territory-based pricing for Atlas Collection
-// 3ml is only offered when a product carries a 3ml variant ID in Sanity.
-const TERRITORY_PRICING: Record<string, Record<VariantSize, number>> = {
-  ember: { '3ml': 23, '6ml': 28, '12ml': 48 },
-  petal: { '3ml': 23, '6ml': 30, '12ml': 50 },
-  tidal: { '3ml': 23, '6ml': 30, '12ml': 50 },
-  terra: { '3ml': 23, '6ml': 33, '12ml': 55 },
-};
-
 const TERRITORY_TAGLINES: Record<string, string> = {
-  ember: "Spice. Warmth. The intimacy of ancient routes.",
-  petal: "Bloom. Herb. The exhale of living gardens.",
-  tidal: "Salt. Mist. The pull of open water.",
-  terra: "Wood. Oud. The gravity of deep forests.",
+  ember: "Warm amber, spice and gourmand notes.",
+  petal: "Flowers, herbs and green leaves.",
+  tidal: "Sea salt and fresh marine notes.",
+  terra: "Oud, dry woods and earth.",
 };
 
 type VariantSize = '3ml' | '6ml' | '12ml';
@@ -592,7 +571,7 @@ const TrustBadges = ({ collectionType, product }: { collectionType: Product['col
 };
 
 export function ProductDetailClient({ product, placeholderImages }: Props) {
-  const { addItem } = useShopifyCart();
+  const { addItem, isLoading: cartBusy } = useShopifyCart();
   const { ready: analyticsReady, trackViewItem } = useAnalytics();
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -604,53 +583,50 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
   // left over from the previous attempt.
   const addResetTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(addResetTimer.current), []);
-  const [showMap, setShowMap] = useState(false);
-  const [selectedVariant, setSelectedVariant] = useState<VariantSize>('6ml');
 
-  // Which sizes this product can actually sell. 6ml and 12ml are always offered
-  // for Atlas products; 3ml appears only when Sanity holds a 3ml variant ID.
-  const sizeOptions: VariantSize[] = ALL_SIZES.filter(
-    (size) => size !== '3ml' || Boolean(product.shopifyVariant3mlId),
-  );
-  const variantIdForSize = (size: VariantSize): string | undefined => {
-    if (size === '3ml') return product.shopifyVariant3mlId || undefined;
-    if (size === '12ml') return product.shopifyVariant12mlId || undefined;
-    return product.shopifyVariant6mlId || product.shopifyVariantId || undefined;
-  };
-  // Falls back to the 6ml/default variant when the selected size has no ID.
-  const selectedShopifyVariantId =
-    variantIdForSize(selectedVariant) ?? variantIdForSize('6ml');
+  const isAtlas = product.collectionType === 'atlas';
+  const [choice, chooseSize] = useState<VariantSize | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [offers, setOffers] = useState<Record<string, VariantOffer | null>>({});
+  const id3 = isAtlas ? product.shopifyVariant3mlId : undefined;
+  const id6 = isAtlas ? product.shopifyVariant6mlId : product.shopifyVariantId;
+  const id12 = isAtlas ? product.shopifyVariant12mlId : undefined;
+  const ids = { '3ml': id3, '6ml': id6, '12ml': id12 };
+  const sizeOptions = ALL_SIZES.filter(size => ids[size]);
 
-  // If the default 6ml is sold out, land on the first size that is in stock
-  // (3ml first, then 12ml) instead of greeting the visitor with Out of Stock.
-  // Runs once per product; a later manual size choice is never overridden.
-  const [defaultSizeResolved, setDefaultSizeResolved] = useState(false);
-  const id3ml = product.shopifyVariant3mlId;
-  const id6ml = product.shopifyVariant6mlId || product.shopifyVariantId;
-  const id12ml = product.shopifyVariant12mlId;
-  // Only Atlas products with a 6ml variant pick a starting size; every other
-  // product shows its single size straight away.
-  const startingSizeSettled =
-    defaultSizeResolved || product.collectionType !== 'atlas' || !id6ml;
   useEffect(() => {
-    if (defaultSizeResolved || product.collectionType !== 'atlas' || !id6ml) return;
     let cancelled = false;
-    (async () => {
-      const sixAvailable = await checkVariantAvailability(id6ml);
-      if (cancelled) return;
-      if (!sixAvailable) {
-        for (const [size, id] of [['3ml', id3ml], ['12ml', id12ml]] as const) {
-          if (!id) continue;
-          if (await checkVariantAvailability(id)) {
-            if (!cancelled) setSelectedVariant(size);
-            break;
-          }
-        }
-      }
-      if (!cancelled) setDefaultSizeResolved(true);
-    })();
+    const keys = [id3, id6, id12].filter((id): id is string => Boolean(id));
+    void Promise.all(keys.map(async id => {
+      const gid = id.startsWith('gid://') ? id : 'gid://shopify/ProductVariant/' + id;
+      const offer = await getVariantOffer(gid);
+      return [id, offer] as const;
+    })).then(entries => {
+      if (!cancelled) setOffers(Object.fromEntries(entries));
+    });
     return () => { cancelled = true; };
-  }, [defaultSizeResolved, product.collectionType, id3ml, id6ml, id12ml]);
+  }, [id3, id6, id12, retry]);
+
+  function offerFor(size: VariantSize) {
+    const id = ids[size];
+    if (!id) return null;
+    const offer = offers[id];
+    if (!offer) return offer;
+    if (product.shopifyProductId &&
+        String(product.shopifyProductId).split('/').pop() !== offer.product.id.split('/').pop()) return null;
+    if (isAtlas && offer.title.toLowerCase().replace(/\s/g, '') !== size) return null;
+    return offer;
+  }
+
+  const selectedVariant = choice ?? (offerFor('6ml')?.availableForSale ? '6ml' :
+    sizeOptions.find(size => offerFor(size)?.availableForSale) ?? sizeOptions[0] ?? '6ml');
+  const selectedShopifyVariantId = ids[selectedVariant];
+  const selectedOffer = offerFor(selectedVariant);
+  const startingSizeSettled = Boolean(selectedOffer);
+  const isOutOfStock = selectedOffer?.availableForSale === false;
+  const stockUnknown = selectedOffer === null;
+  const purchaseBlocked = !selectedOffer?.availableForSale || isAdding || cartBusy;
+
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     description: false,
     notes: false,
@@ -658,19 +634,6 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
     onSkin: true,
     journey: false,
   });
-
-  // Real-time stock check from Shopify Storefront API
-  const [liveInStock, setLiveInStock] = useState<boolean | null>(null);
-  const isOutOfStock = liveInStock === false || (liveInStock === null && product.inStock === false);
-
-  useEffect(() => {
-    // Check real-time availability for whichever variant is selected
-    if (!selectedShopifyVariantId) return;
-
-    checkVariantAvailability(selectedShopifyVariantId).then(available => {
-      setLiveInStock(available);
-    });
-  }, [selectedShopifyVariantId]);
 
   // Set responsive defaults after mount (collapse on mobile)
   useEffect(() => {
@@ -683,11 +646,10 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
     }
   }, []);
 
-  // Get territory-based pricing for Atlas products
+  // Editorial metadata comes from Sanity. Price and availability come from Shopify.
   const territory = product.atlasData?.atmosphere;
-  const territoryPricing = territory ? TERRITORY_PRICING[territory] : null;
   const territoryTagline = territory ? TERRITORY_TAGLINES[territory] : null;
-  const currentPrice = territoryPricing ? territoryPricing[selectedVariant] : product.price;
+  const currentPrice = selectedOffer ? Number(selectedOffer.price.amount) : undefined;
 
   const addButtonRef = useRef<HTMLButtonElement>(null);
   const mobileAddButtonRef = useRef<HTMLButtonElement>(null);
@@ -722,7 +684,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
   const mainImageUrl = allImages.length > 0
     ? urlForImage((allImages[selectedImage] || product.mainImage) as any)
     : null;
-  const isAtlas = product.collectionType === "atlas";
+
   const isRelic = product.collectionType === "relic";
   const isGift = product.collectionType === "gift";
   const selectedVariantLabel = isAtlas
@@ -730,7 +692,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
     : product.volume || undefined;
   // Shown on the phone purchase button: whole dollars stay whole, cents only when needed.
   const lineTotal = (currentPrice || 0) * quantity;
-  const lineTotalLabel = `$${Number.isInteger(lineTotal) ? lineTotal : lineTotal.toFixed(2)}`;
+  const lineTotalLabel = currentPrice === undefined ? '' : `$${Number.isInteger(lineTotal) ? lineTotal : lineTotal.toFixed(2)}`;
 
   // Wait for the starting size: when 6ml is sold out the page switches to 3ml
   // or 12ml, and firing before that sent one view_item for each size.
@@ -803,7 +765,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
   const handleAddToSatchel = async (source: 'desktop' | 'mobile' = 'desktop') => {
     // Check if product is purchasable
-    if (isOutOfStock) {
+    if (purchaseBlocked) {
       console.warn('Product is out of stock');
       return;
     }
@@ -813,20 +775,8 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
       return;
     }
 
-    // Determine which variant ID to use based on selection
-    // For Atlas products with variant selection, use the specific variant ID
-    // For Relic or single-variant products, use the default shopifyVariantId
-    let variantIdToAdd = product.shopifyVariantId;
-
-    if (isAtlas && selectedVariant) {
-      variantIdToAdd = variantIdForSize(selectedVariant) || variantIdToAdd;
-    }
-
-    if (!variantIdToAdd) {
-      console.error('Product missing Shopify Variant ID. Please add variant IDs in Sanity Studio.');
-      alert('This product is not yet connected to Shopify. Please contact support.');
-      return;
-    }
+    const variantIdToAdd = selectedShopifyVariantId;
+    if (!variantIdToAdd) return;
 
     clearTimeout(addResetTimer.current);
     setAddState('adding');
@@ -841,8 +791,6 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
     const buttonRef = source === 'mobile' ? mobileAddButtonRef : addButtonRef;
     const rect = buttonRef.current?.getBoundingClientRect();
 
-    console.log('[handleAddToSatchel] Button ref:', buttonRef.current);
-    console.log('[handleAddToSatchel] Button rect:', rect);
 
     // Trigger animation - use button position or fallback to screen center
     const startX = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
@@ -850,7 +798,6 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
     // Use setTimeout to ensure this runs in the next tick and doesn't block
     setTimeout(() => {
-      console.log('[handleAddToSatchel] Triggering animation from:', { startX, startY });
       triggerEssenceDrop({
         productColor: '#c5a66a', // Theme gold
         productName: `${product.title} (${selectedVariant})`,
@@ -860,9 +807,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
     }, 0);
 
     try {
-      console.log('Adding to cart:', { variantId: variantIdToAdd, selectedVariant, quantity });
       await addItem(variantIdToAdd, quantity);
-      console.log('Successfully added to cart');
 
       setAddState('added');
       addResetTimer.current = setTimeout(() => setAddState('idle'), 2000);
@@ -889,7 +834,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
       {/* Main Content - Split Layout - Extra bottom padding on mobile for sticky button */}
       <div className="pt-6 md:pt-10 pb-16 md:pb-20">
-        <div className="max-w-[1800px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 px-6 md:px-24">
+        <div className="max-w-[1800px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16 px-5 md:px-24">
           {/* Left: Product Images */}
           <div className="space-y-4">
             {/* Main Image with Parallax */}
@@ -1023,7 +968,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
           </div>
 
           {/* Right: Product Details */}
-          <div className="flex flex-col justify-center space-y-8">
+          <div className="product-copy flex flex-col space-y-5 md:space-y-6">
             {/* Collection Badge & Class Label */}
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-4">
@@ -1045,7 +990,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
             {/* Product Title + Legacy Name */}
             <div className="relative">
-              <h1 className="text-4xl md:text-6xl font-serif italic tracking-tighter leading-[0.9] pr-14 md:pr-0">
+              <h1 className="product-name pr-14 md:pr-0">
                 {product.title}
               </h1>
               {/* Mobile-only compact audio button */}
@@ -1075,46 +1020,30 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
 
             {/* Scent Profile Summary */}
             {product.scentProfile && (
-              <p className="font-mono text-xs md:text-sm uppercase tracking-widest opacity-60 mt-3">
+              <p className="font-serif text-xl md:text-2xl leading-snug opacity-85">
                 {product.scentProfile}
               </p>
             )}
 
-            {/* Territory Accent (Atlas only) — colored bar representing territory */}
-            {isAtlas && territory && territoryTagline && (
-              <div className="py-4 border-y border-theme-charcoal/10 space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className={`w-8 h-1 rounded-full ${
-                    territory === 'ember' ? 'bg-amber-600' :
-                    territory === 'tidal' ? 'bg-cyan-600' :
-                    territory === 'petal' ? 'bg-rose-400' :
-                    territory === 'terra' ? 'bg-emerald-700' :
-                    'bg-theme-gold'
-                  }`} />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-theme-charcoal/60">
-                    {TERRITORY_NAMES[territory] || territory}
-                  </span>
-                </div>
-                <p className="font-serif text-base opacity-70">
-                  {territoryTagline}
-                </p>
-              </div>
+            {isAtlas && !product.scentProfile && territoryTagline && (
+              <p className="text-xl">{territoryTagline}</p>
             )}
 
             {/* Variant Selector (Atlas with territory pricing) */}
-            {isAtlas && territoryPricing ? (
+            {isAtlas && sizeOptions.length > 0 ? (
               <div className="space-y-4">
                 <span className="font-mono text-xs uppercase tracking-widest opacity-60">
-                  Select Size
+                  Choose a size
                 </span>
                 <div className="flex gap-3">
                   {sizeOptions.map((size) => (
                     <motion.button
                       key={size}
-                      onClick={() => setSelectedVariant(size)}
+                      aria-pressed={selectedVariant === size}
+                      onClick={() => chooseSize(size)}
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className={`flex-1 py-4 px-6 border-2 transition-all ${selectedVariant === size
+                      className={`min-w-0 flex-1 py-3 px-1 border transition-colors ${selectedVariant === size
                         ? isRelic ? 'border-theme-alabaster bg-theme-alabaster text-theme-obsidian' : 'border-theme-charcoal bg-theme-charcoal text-theme-alabaster'
                         : isRelic ? 'border-white/20 hover:border-white/40' : 'border-theme-charcoal/20 hover:border-theme-charcoal/40'
                         }`}
@@ -1125,7 +1054,10 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                         </div>
                         <div className={`text-2xl font-serif tracking-tighter ${selectedVariant === size ? 'text-theme-alabaster' : ''
                           }`}>
-                          ${territoryPricing[size]}
+                          {offerFor(size) ? '$' + Number(offerFor(size)?.price.amount) : '—'}
+                          {offerFor(size)?.availableForSale === false && (
+                            <span className="block text-xs font-sans tracking-normal">Sold out</span>
+                          )}
                         </div>
                       </div>
                     </motion.button>
@@ -1174,114 +1106,10 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
               </>
             )}
 
-            {/* Atlas-Specific Details - GPS / Origin Point */}
-            {isAtlas && product.atlasData?.gpsCoordinates && (
-              <div className="pt-4 border-t border-theme-charcoal/10">
-                <div className="group flex flex-col gap-3">
-                  <button
-                    onClick={() => setShowMap(!showMap)}
-                    aria-expanded={showMap}
-                    className="w-full min-h-11 flex items-center gap-4 text-left hover:opacity-80 transition-opacity"
-                  >
-                    {/* Elegant circular indicator */}
-                    <div className={`w-11 h-11 shrink-0 border flex items-center justify-center transition-all ${showMap
-                      ? 'border-theme-gold bg-theme-gold/5'
-                      : 'border-theme-charcoal/20 bg-theme-charcoal/[0.02]'
-                      }`}>
-                      <MapPin weight="thin" className={`w-4 h-4 transition-colors ${showMap ? 'text-theme-gold' : 'text-theme-charcoal/50'}`} />
-                    </div>
-                    <div className="flex-1">
-                      <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-theme-gold/80 block mb-0.5">
-                        {getCoordinateLabel('atlas')}
-                      </span>
-                      <span className="font-mono text-[11px] uppercase tracking-wider opacity-70">
-                        {product.atlasData.gpsCoordinates}
-                      </span>
-                    </div>
-                    <Plus weight="thin" className={`w-4 h-4 opacity-40 transition-transform ${showMap ? 'rotate-45' : ''}`} />
-                  </button>
-
-                  <AnimatePresence>
-                    {showMap && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="overflow-hidden"
-                      >
-                        {(() => {
-                          // Parse lat/lng from gpsCoordinates string (e.g., "12.7797° N, 45.0365° E")
-                          const coords = product.atlasData?.gpsCoordinates || '';
-                          const match = coords.match(/([\d.]+)°\s*([NS]),?\s*([\d.]+)°\s*([EW])/);
-                          const lat = match ? parseFloat(match[1]) * (match[2] === 'S' ? -1 : 1) : null;
-                          const lng = match ? parseFloat(match[3]) * (match[4] === 'W' ? -1 : 1) : null;
-                          return lat && lng ? (
-                            <WaypointMiniMap
-                              lat={lat}
-                              lng={lng}
-                              territory={territory || 'ember'}
-                              coordinates={coords}
-                            />
-                          ) : (
-                          <div className="aspect-[16/9] bg-theme-charcoal/[0.03] border border-theme-charcoal/10 flex items-center justify-center relative">
-                            <MapIcon weight="thin" className="w-16 h-16 opacity-[0.06]" />
-                            <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-theme-alabaster/80 to-transparent">
-                              <span className="font-mono text-[9px] uppercase tracking-[0.25em] opacity-50 block">
-                                Origin · {TERRITORY_NAMES[territory || ''] || 'Unknown'} Territory
-                              </span>
-                            </div>
-                          </div>
-                          );
-                        })()}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            )}
-
             {/* Relic-Specific Details */}
             {isRelic && product.relicData && (
               <div className="space-y-4 pt-4 border-t border-theme-charcoal/10">
-                {(product.relicData.originRegion || product.relicData.gpsCoordinates) && (
-                  <div className="group flex flex-col gap-3">
-                    <button
-                      onClick={() => setShowMap(!showMap)}
-                      aria-expanded={showMap}
-                      className="min-h-11 justify-center flex flex-col gap-1 items-start font-mono text-xs md:text-sm uppercase tracking-widest opacity-80 hover:opacity-100 hover:text-theme-gold transition-all"
-                    >
-                      <div className="flex items-center gap-2">
-                        <MapPin weight="thin" className={`w-4 h-4 transition-transform ${showMap ? 'scale-110 text-theme-gold' : ''}`} />
-                        <span>{product.relicData.originRegion || "Rare Origin"}</span>
-                      </div>
-                      {product.relicData.gpsCoordinates && (
-                        <span className="pl-6 text-[10px] opacity-60 font-mono tracking-widest">
-                          <span className="text-theme-gold">{getCoordinateLabel('relic', product.relicData.isHeritageDistillation)}:</span> {product.relicData.gpsCoordinates}
-                        </span>
-                      )}
-                    </button>
-
-                    <AnimatePresence>
-                      {showMap && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="aspect-video bg-theme-charcoal/5 border border-theme-charcoal/10 flex items-center justify-center relative group/map">
-                            <MapIcon weight="thin" className="w-8 h-8 opacity-10 group-hover/map:scale-110 transition-transform duration-700" />
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <span className="font-mono text-[9px] uppercase tracking-[0.3em] opacity-40 text-center px-6">
-                                [ Curatorial Geographic Archive Data Pending ]
-                              </span>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                )}
+                {product.relicData.originRegion && <p>{product.relicData.originRegion}</p>}
                 {product.relicData.distillationYear && (
                   <div className="flex items-center gap-2 font-mono text-xs md:text-sm uppercase tracking-widest opacity-80">
                     <Calendar weight="thin" className="w-4 h-4" />
@@ -1348,13 +1176,13 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
               ref={addButtonRef}
               layout
               onClick={() => handleAddToSatchel('desktop')}
-              disabled={isOutOfStock || isAdding || !product.shopifyVariantId}
-              whileHover={!isOutOfStock && !isAdding && product.shopifyVariantId ? { scale: 1.01 } : {}}
-              whileTap={!isOutOfStock && !isAdding && product.shopifyVariantId ? { scale: 0.99 } : {}}
+              disabled={purchaseBlocked}
+              whileHover={!purchaseBlocked ? { scale: 1.01 } : {}}
+              whileTap={!purchaseBlocked ? { scale: 0.99 } : {}}
               className={`hidden md:flex items-center justify-center gap-3 w-full py-5 font-mono text-sm md:text-base uppercase tracking-[0.4em] transition-all relative overflow-hidden ${!isOutOfStock
                 ? addState === 'added'
                   ? "bg-theme-gold text-theme-obsidian"
-                  : product.shopifyVariantId
+                  : selectedShopifyVariantId
                     ? isRelic ? "bg-theme-alabaster text-theme-obsidian hover:bg-theme-alabaster/90" : "bg-theme-charcoal text-theme-alabaster hover:bg-theme-charcoal/90"
                     : isRelic ? "bg-white/40 text-white/60 cursor-not-allowed" : "bg-theme-charcoal/40 text-theme-alabaster/60 cursor-not-allowed"
                 : isRelic ? "bg-white/20 text-white/40 cursor-not-allowed" : "bg-theme-charcoal/20 text-theme-charcoal/40 cursor-not-allowed"
@@ -1385,32 +1213,25 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                         ? "Not added. Try again"
                         : isOutOfStock
                           ? "Out of Stock"
-                          : !product.shopifyVariantId
-                            ? "Not Connected to Shopify"
+                          : !selectedOffer
+                            ? stockUnknown ? "Availability unavailable" : "Checking stock…"
                             : "Add to Satchel"}
                   </motion.span>
                 )}
               </AnimatePresence>
             </motion.button>
 
-            {/* Shopify Connection Warning */}
-            {!isOutOfStock && !product.shopifyVariantId && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-4 bg-amber-50 border border-amber-200 rounded"
-              >
-                <p className="font-mono text-[10px] uppercase tracking-widest text-amber-800 mb-1">
-                  ⚠️ Shopify Connection Required
-                </p>
-                <p className="font-serif text-xs text-amber-700">
-                  This product needs a Shopify Variant ID to be added to cart. Please add it in Sanity Studio under the "Shopify Sync" tab.
-                </p>
-              </motion.div>
+            {stockUnknown && (
+              <div role="status" className="py-4 text-base">
+                We could not confirm this item’s price and availability.{' '}
+                <button type="button" className="min-h-11 underline" onClick={() => {
+                  setOffers({});
+                  setRetry(n => n + 1);
+                }}>Retry availability</button>
+              </div>
             )}
 
-            {/* Ethical Scarcity Indicator - Only for Relic products or explicit scarcity notes */}
-            {!isOutOfStock && (isRelic || product.scarcityNote) && (
+            {selectedOffer?.availableForSale && product.scarcityNote && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 0.5 }}
@@ -1418,21 +1239,31 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
               >
                 <WarningCircle weight="thin" className="w-3 h-3" />
                 <span className="font-mono text-[9px] uppercase tracking-widest">
-                  {product.scarcityNote || "Limited Batch Production: Small Volume Reserve"}
+                  {product.scarcityNote}
                 </span>
               </motion.div>
             )}
 
-            {/* Gift Option */}
-            <motion.button
-              whileHover={{ x: 5 }}
-              className="flex items-center gap-2 min-h-11 font-mono text-xs md:text-sm uppercase tracking-widest opacity-80 hover:opacity-100 transition-all hover:text-theme-gold"
-            >
-              <Gift weight="thin" className="w-4 h-4" />
-              Make it a gift
-            </motion.button>
+            {!isGift && (
+              <Link href="/gift" className="inline-flex items-center gap-2 min-h-11 font-mono text-xs uppercase tracking-widest hover:underline">
+                <Gift weight="thin" className="w-4 h-4" />
+                Browse gift sets
+              </Link>
+            )}
 
             {/* Audio Narrative - Desktop Only */}
+            {isAtlas && product.atlasData?.gpsCoordinates && (
+              <div className="pt-6 border-t border-current/20">
+                <p className="caption">The inspiration</p>
+                <Place slug={product.slug.current} name={product.atlasData.evocationLocation || product.title}
+                  coordinates={product.atlasData.gpsCoordinates} />
+              </div>
+            )}
+            {isRelic && product.relicData?.gpsCoordinates && (
+              <Place slug="" name={product.relicData.originRegion || product.title}
+                coordinates={product.relicData.gpsCoordinates} />
+            )}
+
             {isAtlas && audioState.hasAudio && (
               <AudioNarrativeDesktop
                 audioJourney={product.atlasData?.audioJourney}
@@ -1599,15 +1430,15 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
           </div>
         </div>
 
-        {/* Complete the Journey - Related Products */}
+        {/* You may also like - Related Products */}
         {product.relatedProducts && product.relatedProducts.length > 0 && (
-          <div className="max-w-[1800px] mx-auto px-6 md:px-24 mt-32">
+          <div className="max-w-[1800px] mx-auto px-6 md:px-24 mt-16">
             <div className="border-t border-theme-charcoal/10 pt-16">
               <h2 className="font-mono text-xs md:text-sm uppercase tracking-[0.5em] mb-12 text-center opacity-60">
-                Complete the Journey
+                You may also like
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-                {product.relatedProducts.map((related) => {
+                {product.relatedProducts.filter(related => related?.slug?.current && related.title).map((related) => {
                   const relatedImageUrl = urlForImage(related.mainImage as any);
                   return (
                     <Link
@@ -1628,7 +1459,9 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                             No Image
                           </div>
                         )}
-                        <h3 className="font-serif text-xl group-hover:tracking-tighter transition-all">
+                      </div>
+                      <div>
+                        <h3 className="font-serif text-xl">
                           {related.title}
                         </h3>
                         {related.legacyName && related.showLegacyName && (
@@ -1639,7 +1472,7 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                           />
                         )}
                         <p className="font-mono text-xs opacity-40 uppercase tracking-widest">
-                          ${related.price}
+                          View details
                         </p>
                       </div>
                     </Link>
@@ -1667,11 +1500,11 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
             ref={mobileAddButtonRef}
             type="button"
             onClick={() => handleAddToSatchel('mobile')}
-            disabled={isOutOfStock || isAdding || !product.shopifyVariantId}
+            disabled={purchaseBlocked}
             className={`w-full h-14 px-5 flex items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.2em] transition-all relative overflow-hidden ${!isOutOfStock
               ? addState === 'added'
                 ? "bg-theme-gold text-theme-obsidian"
-                : product.shopifyVariantId
+                : selectedShopifyVariantId
                   ? isRelic ? "bg-theme-alabaster text-theme-obsidian hover:bg-theme-alabaster/90 active:bg-theme-alabaster/80" : "bg-theme-charcoal text-theme-alabaster hover:bg-theme-charcoal/90 active:bg-theme-charcoal/80"
                   : isRelic ? "bg-white/40 text-white/60 cursor-not-allowed" : "bg-theme-charcoal/40 text-theme-alabaster/60 cursor-not-allowed"
               : isRelic ? "bg-white/20 text-white/40 cursor-not-allowed" : "bg-theme-charcoal/20 text-theme-charcoal/40 cursor-not-allowed"
@@ -1702,8 +1535,8 @@ export function ProductDetailClient({ product, placeholderImages }: Props) {
                       ? "Try again"
                       : isOutOfStock
                         ? "Out of Stock"
-                        : !product.shopifyVariantId
-                          ? "Not Connected"
+                        : !selectedOffer
+                          ? stockUnknown ? "Stock unavailable" : "Checking stock…"
                           : "Add to Satchel"}
                 </motion.span>
               )}

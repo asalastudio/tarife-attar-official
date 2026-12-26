@@ -3,7 +3,7 @@ import { TerritoryQuizClient } from './TerritoryQuizClient';
 
 export const metadata: Metadata = {
   title: 'Discover Your Territory | Tarife Attär',
-  description: 'Take our scent profile quiz to discover which territory speaks to your olfactory soul. Four territories. Your unique path.',
+  description: 'Answer five questions about the notes you enjoy to find a perfume oil.',
 };
 
 export default function QuizPage() {

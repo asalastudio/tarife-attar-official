@@ -1,6 +1,6 @@
 "use client";
 
-import Script from 'next/script';
+import Script from "next/script";
 import {
   createContext,
   useCallback,
@@ -9,14 +9,14 @@ import {
   useMemo,
   useRef,
   useState,
-} from 'react';
+} from "react";
 import {
   DENIED_PERMISSIONS,
   MeasurementPermissions,
   SETTLED_DENIED_PERMISSIONS,
   ShopifyCustomerPrivacyApi,
   settlePermissions,
-} from '@/lib/privacy/permissions';
+} from "@/lib/privacy/permissions";
 
 interface PrivacyBannerConfig {
   storefrontAccessToken: string;
@@ -33,7 +33,7 @@ interface ShopifyRuntime {
   customerPrivacy?: ShopifyCustomerPrivacyApi;
   loadFeatures?: (
     features: Array<{ name: string; version: string }>,
-    callback: (error?: Error | false) => void,
+    callback: (error?: Error | false) => void
   ) => void;
 }
 
@@ -49,25 +49,21 @@ interface PrivacyContextValue extends MeasurementPermissions {
   showPreferences: () => Promise<void>;
 }
 
-const PrivacyContext = createContext<PrivacyContextValue | undefined>(
-  undefined,
-);
+const PrivacyContext = createContext<PrivacyContextValue | undefined>(undefined);
 
 const PRIVACY_BANNER_URL =
-  'https://cdn.shopify.com/shopifycloud/privacy-banner/storefront-banner.js';
+  "https://cdn.shopify.com/shopifycloud/privacy-banner/storefront-banner.js";
 
 function getBannerConfig(): PrivacyBannerConfig | null {
-  const storefrontAccessToken =
-    process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN || '';
-  const checkoutRootDomain =
-    process.env.NEXT_PUBLIC_SHOPIFY_CHECKOUT_DOMAIN || '';
+  const storefrontAccessToken = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN || "";
+  const checkoutRootDomain = process.env.NEXT_PUBLIC_SHOPIFY_CHECKOUT_DOMAIN || "";
 
   if (!storefrontAccessToken || !checkoutRootDomain) return null;
 
   return {
     storefrontAccessToken,
     checkoutRootDomain,
-    storefrontRootDomain: 'tarifeattar.com',
+    storefrontRootDomain: "tarifeattar.com",
   };
 }
 
@@ -76,20 +72,15 @@ async function loadConsentTrackingFeature(): Promise<void> {
   if (!loadFeatures) return;
 
   await new Promise<void>((resolve, reject) => {
-    loadFeatures(
-      [{ name: 'consent-tracking-api', version: '0.1' }],
-      (error) => {
-        if (error) reject(error);
-        else resolve();
-      },
-    );
+    loadFeatures([{ name: "consent-tracking-api", version: "0.1" }], (error) => {
+      if (error) reject(error);
+      else resolve();
+    });
   });
 }
 
 export function PrivacyProvider({ children }: { children: React.ReactNode }) {
-  const [permissions, setPermissions] = useState<MeasurementPermissions>(
-    DENIED_PERMISSIONS,
-  );
+  const [permissions, setPermissions] = useState<MeasurementPermissions>(DENIED_PERMISSIONS);
   const [controlsAvailable, setControlsAvailable] = useState(false);
   const bootstrapPromiseRef = useRef<Promise<void> | null>(null);
   const warnedRef = useRef(false);
@@ -105,7 +96,7 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
       const config = getBannerConfig();
       if (!config || !window.privacyBanner) {
         if (!warnedRef.current) {
-          console.warn('Shopify privacy configuration is incomplete.');
+          console.warn("Shopify privacy configuration is incomplete.");
           warnedRef.current = true;
         }
         setPermissions(SETTLED_DENIED_PERMISSIONS);
@@ -120,7 +111,7 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
       } catch {
         setControlsAvailable(false);
         setPermissions(SETTLED_DENIED_PERMISSIONS);
-        console.warn('Shopify privacy controls could not be initialized.');
+        console.warn("Shopify privacy controls could not be initialized.");
       }
     })();
 
@@ -129,12 +120,22 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const handleConsent = () => refreshPermissions();
-    document.addEventListener('visitorConsentCollected', handleConsent);
+    document.addEventListener("visitorConsentCollected", handleConsent);
 
     return () => {
-      document.removeEventListener('visitorConsentCollected', handleConsent);
+      document.removeEventListener("visitorConsentCollected", handleConsent);
     };
   }, [refreshPermissions]);
+
+  // An unavailable script, stalled banner or missing callback must settle
+  // fail-closed. A later real consent event can still refresh permissions.
+  useEffect(() => {
+    if (permissions.ready) return;
+    const timer = window.setTimeout(() => {
+      setPermissions((current) => (current.ready ? current : SETTLED_DENIED_PERMISSIONS));
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [permissions.ready]);
 
   const showPreferences = useCallback(async () => {
     const config = getBannerConfig();
@@ -145,7 +146,7 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<PrivacyContextValue>(
     () => ({ ...permissions, controlsAvailable, showPreferences }),
-    [controlsAvailable, permissions, showPreferences],
+    [controlsAvailable, permissions, showPreferences]
   );
 
   return (
@@ -154,6 +155,7 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
         id="shopify-privacy-banner"
         src={PRIVACY_BANNER_URL}
         strategy="afterInteractive"
+        onError={() => setPermissions(SETTLED_DENIED_PERMISSIONS)}
         onReady={() => {
           void bootstrapPrivacy();
         }}
@@ -166,7 +168,7 @@ export function PrivacyProvider({ children }: { children: React.ReactNode }) {
 export function usePrivacy(): PrivacyContextValue {
   const context = useContext(PrivacyContext);
   if (!context) {
-    throw new Error('usePrivacy must be used within a PrivacyProvider');
+    throw new Error("usePrivacy must be used within a PrivacyProvider");
   }
   return context;
 }

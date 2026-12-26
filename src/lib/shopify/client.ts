@@ -196,22 +196,39 @@ export const CHECK_PRODUCT_AVAILABILITY_QUERY = `
       ... on ProductVariant {
         id
         availableForSale
-        quantityAvailable
+        title
+        product { id }
+        price { amount currencyCode }
       }
     }
   }
 `;
 
-export async function checkVariantAvailability(variantGid: string): Promise<boolean> {
+export interface VariantOffer {
+  id: string;
+  title: string;
+  product: { id: string };
+  price: { amount: string; currencyCode: string };
+  availableForSale: boolean;
+}
+
+/** Unknown availability is distinct from sold out. Never infer stock on failure. */
+export async function getVariantOffer(variantGid: string): Promise<VariantOffer | null> {
   try {
-    const { data } = await shopifyFetch({
+    const { data, errors } = await shopifyFetch({
       query: CHECK_PRODUCT_AVAILABILITY_QUERY,
       variables: { id: variantGid },
+      timeoutMs: 4000,
+      cache: 'no-store',
     });
-    return data?.node?.availableForSale ?? false;
+    const node = data?.node;
+    if (errors?.length || node?.id !== variantGid || !node.product?.id ||
+        typeof node.title !== 'string' || typeof node.availableForSale !== 'boolean' ||
+        !node.price?.currencyCode || !node.price.amount ||
+        !Number.isFinite(Number(node.price.amount)) || Number(node.price.amount) < 0) return null;
+    return node;
   } catch {
-    // If Shopify check fails, don't block — fall back to Sanity value
-    return true;
+    return null;
   }
 }
 
@@ -222,7 +239,7 @@ export async function getFeaturedAvailability(handles: string[]) {
   const fields = handles.map((handle, i) =>
     `p${i}: product(handle: ${JSON.stringify(handle)}) { handle availableForSale variants(first: 100) { nodes { availableForSale price { amount } } } }`
   ).join('\n');
-  const { data, errors } = await shopifyFetch({ query: `query FeaturedAvailability { ${fields} }`, cache: 'no-store' });
+  const { data, errors } = await shopifyFetch({ query: `query FeaturedAvailability { ${fields} }`, cache: 'no-store', timeoutMs: 3500 });
   if (errors?.length || !data) throw new Error('Featured availability unavailable');
   return Object.values(data).flatMap((value) => {
     const product = value as { handle: string; availableForSale: boolean; variants: { nodes: Array<{ availableForSale: boolean; price: { amount: string } }> } } | null;
@@ -246,7 +263,7 @@ export const PRODUCT_OFFERS_QUERY = `
 /**
  * Live sizes, prices and stock for a product's structured data and share tags.
  * Cached for a minute; returns null when Shopify fails or takes longer than
- * 3 seconds, so the page renders with its fallback offers instead of waiting.
+ * 3 seconds, so the page can omit unverified offers and keep rendering.
  */
 export async function getProductOffers(
   productGid: string,

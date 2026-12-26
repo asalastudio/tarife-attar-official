@@ -62,3 +62,8 @@ test('CSP lets GA4 reach every collection host and the Meta Pixel post its form'
   assert.ok(directive('form-action').split(' ').includes('https://www.facebook.com'));
   assert.ok(directive('frame-src').split(' ').includes('https://www.facebook.com'));
 });
+
+test('the film and production Sanity product audio are allowed media sources', () => {
+  const media = csp.split(';').map(part => part.trim()).find(part => part.startsWith('media-src '));
+  assert.equal(media, "media-src 'self' https://cdn.sanity.io/files/8h5l91ut/production/");
+});

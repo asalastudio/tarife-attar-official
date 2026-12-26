@@ -1,6 +1,23 @@
 import "./globals.css";
+import localFont from "next/font/local";
 import type { Metadata, Viewport } from 'next';
 import { INSTAGRAM_URL } from '@/lib/social';
+
+// Apply variables at document level so portaled menus inherit the same faces.
+const editorial = localFont({
+    src: [
+        { path: "./(site)/fonts/newsreader.woff2", weight: "200 800", style: "normal" },
+        { path: "./(site)/fonts/newsreader-italic.woff2", weight: "200 800", style: "italic" },
+    ],
+    variable: "--font-editorial",
+    display: "swap",
+});
+const utility = localFont({
+    src: "./(site)/fonts/montserrat.woff2",
+    weight: "100 900",
+    variable: "--font-utility",
+    display: "swap",
+});
 
 // viewport-fit=cover exposes env(safe-area-inset-*) so the sticky purchase bar,
 // compass and toasts can sit above the iPhone home indicator.
@@ -56,7 +73,7 @@ export default function RootLayout({
     children: React.ReactNode;
 }) {
     return (
-        <html lang="en">
+        <html lang="en" className={`${editorial.variable} ${utility.variable}`}>
             <head>
                 <script
                     type="application/ld+json"

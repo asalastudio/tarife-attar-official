@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+
+import { PageIntro } from "../PageIntro";
 import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar, MapPin, Compass } from "@phosphor-icons/react";
+import { Calendar, MapPin, Compass } from "@phosphor-icons/react";
 import Image from 'next/image';
 import Link from 'next/link';
 import { urlForImage } from '@/sanity/lib/image';
@@ -30,19 +31,19 @@ interface Props {
 }
 
 const TERRITORIES = [
-    { id: 'all', label: 'All Territories', icon: '🧭' },
-    { id: 'tidal', label: 'Tidal', icon: '🌊', desc: 'Salt. Mist. Open Water.' },
-    { id: 'ember', label: 'Ember', icon: '🔥', desc: 'Spice. Warmth. Ancient Routes.' },
-    { id: 'petal', label: 'Petal', icon: '🌸', desc: 'Bloom. Herb. Living Gardens.' },
-    { id: 'terra', label: 'Terra', icon: '🌲', desc: 'Wood. Oud. Deep Forests.' },
+    { id: 'all', label: 'All Territories' },
+    { id: 'tidal', label: 'Tidal', desc: 'Salt. Mist. Open Water.' },
+    { id: 'ember', label: 'Ember', desc: 'Spice. Warmth. Ancient Routes.' },
+    { id: 'petal', label: 'Petal', desc: 'Bloom. Herb. Living Gardens.' },
+    { id: 'terra', label: 'Terra', desc: 'Wood. Oud. Deep Forests.' },
 ];
 
 const CATEGORIES = [
-    { id: 'dispatch', label: 'Field Dispatch', icon: '📡' },
-    { id: 'distillation', label: 'Distillation Log', icon: '⚗️' },
-    { id: 'material', label: 'Material Study', icon: '🔬' },
-    { id: 'territory', label: 'Territory Guide', icon: '🗺️' },
-    { id: 'archive', label: 'Archive Note', icon: '📜' },
+    { id: 'dispatch', label: 'Field Dispatch' },
+    { id: 'distillation', label: 'Distillation Log' },
+    { id: 'material', label: 'Material Study' },
+    { id: 'territory', label: 'Territory Guide' },
+    { id: 'archive', label: 'Archive Note' },
 ];
 
 const TERRITORY_COLORS: Record<string, { bg: string; border: string; text: string }> = {
@@ -61,7 +62,7 @@ const AUTHOR_LABELS: Record<string, string> = {
 
 
 export function FieldJournalClient({ entries }: Props) {
-    const router = useRouter();
+
     const [activeTerritory, setActiveTerritory] = useState('all');
 
     const filteredEntries = activeTerritory === 'all'
@@ -82,60 +83,30 @@ export function FieldJournalClient({ entries }: Props) {
     };
 
     return (
-        <div className="min-h-screen bg-theme-alabaster text-theme-charcoal">
-            {/* Section bar, in flow under the site header (it was fixed and covered it) */}
-            <div className="border-b border-theme-charcoal/5">
-                <div className="max-w-[1400px] mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
-                    <button
-                        onClick={() => router.push('/')}
-                        className="flex items-center gap-2 min-h-11 min-w-11 font-mono text-xs uppercase tracking-widest opacity-60 hover:opacity-100 transition-opacity"
-                    >
-                        <ArrowLeft weight="thin" className="w-4 h-4" />
-                        <span className="sr-only sm:not-sr-only">Back to Site</span>
-                    </button>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold">
-                        Field Journal
-                    </span>
-                </div>
-            </div>
+        <div className="collection field-journal min-h-screen bg-theme-alabaster text-theme-charcoal">
+            <PageIntro
+        label="Materials and methods"
+        description="Read about individual materials, how they are distilled and where they grow."
+        link={{ href: "/journal", text: "Read the Journal" }}
+      >
+        Field <em>Journal</em>
+      </PageIntro>
 
-            {/* Hero */}
-            <section className="pt-5 md:pt-12 pb-12 md:pb-16 px-4 md:px-8">
-                <div className="max-w-[1400px] mx-auto">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="max-w-3xl"
-                    >
-                        <span className="font-mono text-[10px] uppercase tracking-[0.4em] text-theme-gold block mb-4">
-                            Field Notes · Distillation Logs · Archival Dispatches
-                        </span>
-                        <h1 className="text-4xl md:text-6xl font-serif italic tracking-tighter leading-tight mb-6">
-                            The Field Journal
-                        </h1>
-                        <p className="font-serif text-lg md:text-xl text-theme-charcoal/60 leading-relaxed">
-                            Dispatches from laboratory expeditions. Deep dives into rare materials.
-                            Territory guides from the four corners of the olfactory world.
-                        </p>
-                    </motion.div>
-                </div>
-            </section>
-
-            {/* Territory Filter */}
+      {/* Territory Filter */}
             <section className="px-4 md:px-8 pb-8">
                 <div className="max-w-[1400px] mx-auto">
-                    <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2">
+                    <div className="families story-index">
                         {TERRITORIES.map((territory) => (
                             <button
                                 key={territory.id}
+                                aria-pressed={activeTerritory === territory.id}
                                 onClick={() => setActiveTerritory(territory.id)}
                                 className={`flex items-center gap-2 min-h-11 px-4 py-2.5 rounded-full font-mono text-[10px] uppercase tracking-[0.15em] whitespace-nowrap transition-all ${activeTerritory === territory.id
                                         ? 'bg-theme-charcoal text-theme-alabaster'
                                         : 'bg-theme-charcoal/5 text-theme-charcoal/60 hover:bg-theme-charcoal/10'
                                     }`}
                             >
-                                <span>{territory.icon}</span>
+
                                 <span>{territory.label}</span>
                             </button>
                         ))}
@@ -150,10 +121,10 @@ export function FieldJournalClient({ entries }: Props) {
                         <div className="py-20 text-center">
                             <Compass weight="thin" className="w-12 h-12 mx-auto mb-4 opacity-20" />
                             <p className="font-serif italic text-xl text-theme-charcoal/40">
-                                No dispatches from this territory yet.
+                                No field notes in this category yet.
                             </p>
                             <p className="font-mono text-[10px] uppercase tracking-widest text-theme-charcoal/30 mt-4">
-                                Expeditions in progress
+
                             </p>
                         </div>
                     ) : (
@@ -193,14 +164,14 @@ export function FieldJournalClient({ entries }: Props) {
                                                     {/* Territory Badge */}
                                                     {entry.territory && (
                                                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[9px] uppercase tracking-[0.15em] ${territoryStyle.bg} ${territoryStyle.text}`}>
-                                                            {TERRITORIES.find(t => t.id === entry.territory)?.icon}
+
                                                             {entry.territory}
                                                         </span>
                                                     )}
                                                     {/* Category */}
                                                     {categoryInfo && (
                                                         <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.15em] text-theme-charcoal/40">
-                                                            {categoryInfo.icon} {categoryInfo.label}
+                                                            {categoryInfo.label}
                                                         </span>
                                                     )}
                                                 </div>

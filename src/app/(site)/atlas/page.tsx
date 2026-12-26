@@ -1,3 +1,5 @@
+import { collectionAvailability } from "@/lib/shopify/featured-products";
+import { getFeaturedAvailability } from "@/lib/shopify/client";
 import { Suspense } from "react";
 import { sanityFetch } from "@/sanity/lib/client";
 import {
@@ -27,28 +29,28 @@ const TERRITORIES = [
   {
     id: "ember",
     name: "Ember",
-    tagline: "Spice. Warmth. The intimacy of ancient routes.",
+    tagline: "Warm amber, spice and gourmand notes.",
     description: "Warm, gourmand, and spiced oils inspired by the heat of distant markets and caravan trails.",
     color: "from-amber-900/20 to-transparent",
   },
   {
     id: "tidal",
     name: "Tidal",
-    tagline: "Salt. Mist. The pull of open water.",
+    tagline: "Sea salt and fresh marine notes.",
     description: "Aquatic, fresh, and marine compositions that capture coastal atmospheres and oceanic depths.",
     color: "from-blue-900/20 to-transparent",
   },
   {
     id: "petal",
     name: "Petal",
-    tagline: "Bloom. Herb. The exhale of living gardens.",
+    tagline: "Flowers, herbs and green leaves.",
     description: "Floral and herbaceous compositions drawn from botanical gardens and wild meadows.",
     color: "from-rose-900/20 to-transparent",
   },
   {
     id: "terra",
     name: "Terra",
-    tagline: "Wood. Oud. The gravity of deep forests.",
+    tagline: "Oud, dry woods and earth.",
     description: "Woody and exotic oils grounded in ancient forests, rare ouds, and earthen depths.",
     color: "from-stone-900/20 to-transparent",
   },
@@ -75,7 +77,7 @@ interface TerritoryCounts {
 
 export default async function AtlasPage() {
   // Fetch all Atlas products, territory counts, and placeholder images
-  const [products, counts, placeholderImages] = await Promise.all([
+  const [candidates, counts, placeholderImages] = await Promise.all([
     sanityFetch<AtlasProduct[]>({
       query: atlasProductsByTerritoryQuery,
       tags: ["atlas-products"],
@@ -92,6 +94,7 @@ export default async function AtlasPage() {
       revalidate: 0,
     }),
   ]);
+  const products = await collectionAvailability(candidates, getFeaturedAvailability);
 
   // Group products by territory
   const productsByTerritory = TERRITORIES.map((territory) => ({

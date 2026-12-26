@@ -1,3 +1,5 @@
+import { collectionAvailability } from "@/lib/shopify/featured-products";
+import { getFeaturedAvailability } from "@/lib/shopify/client";
 import { sanityFetch } from "@/sanity/lib/client";
 import { giftProductsQuery, placeholderImagesQuery, PlaceholderImagesQueryResult } from "@/sanity/lib/queries";
 import { GiftClient } from "./GiftClient";
@@ -32,7 +34,7 @@ interface GiftProduct {
 }
 
 export default async function GiftPage() {
-  const [products, placeholderImages] = await Promise.all([
+  const [candidates, placeholderImages] = await Promise.all([
     sanityFetch<GiftProduct[]>({
       query: giftProductsQuery,
       tags: ["gift-products"],
@@ -45,6 +47,7 @@ export default async function GiftPage() {
     })
   ]);
 
+  const products = await collectionAvailability(candidates, getFeaturedAvailability);
   if (process.env.NODE_ENV === 'development') {
     console.log('[Gift Page] Total products fetched:', products.length);
   }
